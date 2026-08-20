@@ -48,6 +48,7 @@ DENSITY_RANK = {"low": 0, "medium": 1, "high": 2}
 # because everything else means the browser paints something the model did not
 # predict.
 WARN_MARKERS = ("presenter note", "dead space")
+# note: "too much empty space" is deliberately absent, so it lands as an error
 
 
 @dataclass
@@ -68,12 +69,22 @@ class Slide:
 
     def problems(self, m: Metrics = M) -> list[str]:
         out = list(self.template.fit(self.blocks, m))
+        # Emptiness is a defect, not a preference. Below 58% the canvas reads
+        # as unfinished from the back of a room, and the fix is never to leave
+        # it: say more, or move to a template whose boxes are smaller. This is
+        # an error rather than advice because it is the single most common
+        # complaint about a generated deck and warnings get accepted in bulk.
         fill = self.template.fill(self.blocks, m)
-        if fill < 0.5 and not self.template.is_relief:
-            out.append(
-                f"dead space: content fills {fill:.0%} of the boxed area. "
-                f"A working slide is around two thirds. Say more, or move to "
-                f"a template whose boxes are smaller")
+        if not self.template.is_relief:
+            if fill < 0.58:
+                out.append(
+                    f"too much empty space: content fills {fill:.0%} of the "
+                    f"boxed area, and a working slide is around three quarters. "
+                    f"Say more, or move to a template whose boxes are smaller")
+            elif fill < 0.70:
+                out.append(
+                    f"dead space: content fills {fill:.0%} of the boxed area. "
+                    f"Aim for three quarters")
         if self.template.name == "ASIDE_LIGHT" and not self.notes:
             out.append("an aside with no spoken note is decoration")
         if not self.notes:

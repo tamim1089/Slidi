@@ -142,6 +142,13 @@ first; choose the template second.
 | `Aside` | the light beat | **requires** a credit; one or two per deck |
 | `Refs` | the source strip | pinned by the layout, costs no flow height |
 
+### Search until you stop finding new things
+
+Hundreds of queries, thousands of candidates, sixty kept. You are not looking
+for enough figures, you are looking for the best figure for each claim, and you
+cannot know which is best until you have seen fifty. The ones you discard are
+what make the ones you keep defensible.
+
 ### Never take them all from one place
 
 No more than about a third of a deck's figures may come from a single work. A
@@ -317,7 +324,8 @@ print(deck.report())
 | `under three slides is a point, not an idea` | fold it into a neighbour |
 | `over fifteen and the header is forgotten` | split the idea |
 | `no presenter note` | the elaboration has nowhere to live |
-| `dead space: content fills 43%` | the boxes are bigger than the content; say more, or run `suggest()` again and take a tighter template |
+| `too much empty space: fills 43%` | an error, not advice: the canvas reads as unfinished. Say more, or take a template whose boxes are smaller |
+| `dead space: content fills 62%` | the boxes are bigger than the content; say more, or run `suggest()` again and take a tighter template |
 
 **A warning you decide to accept should be recorded in the presenter note**, so
 the next person to open the file knows it was a decision rather than an

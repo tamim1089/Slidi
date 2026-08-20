@@ -325,7 +325,7 @@ TEMPLATES: list[Template] = [
 
     # ---- 15-20 · text and data ------------------------------------------- #
     Template("PROSE_SINGLE", (
-        Slot("body", 0, 0, 0.86, 1.0, P),
+        Slot("body", 0, 0.06, 0.86, 0.82, P),
     ), density="medium",
         note="Rare and legitimate: an argument with no visual form. Never use "
              "it because a figure was not found."),
@@ -355,10 +355,10 @@ TEMPLATES: list[Template] = [
              "table, not in a footnote."),
 
     Template("COMPARE_TWO", (
-        Slot("left_head", 0, 0, 0.47, 0.10, P),
-        Slot("left", 0, 0.12, 0.47, 0.88, ("prose", "table", "equation", "code")),
-        Slot("right_head", 0.53, 0, 0.47, 0.10, P),
-        Slot("right", 0.53, 0.12, 0.47, 0.88, ("prose", "table", "equation", "code")),
+        Slot("left_head", 0, 0.06, 0.47, 0.09, P),
+        Slot("left", 0, 0.18, 0.47, 0.62, ("prose", "table", "equation", "code")),
+        Slot("right_head", 0.53, 0.06, 0.47, 0.09, P),
+        Slot("right", 0.53, 0.18, 0.47, 0.62, ("prose", "table", "equation", "code")),
     ), density="high",
         note="Two positions weighed. Give the losing side its strongest form."),
 
@@ -385,9 +385,9 @@ TEMPLATES: list[Template] = [
     ), density="high"),
 
     Template("CODE_TRACE", (
-        Slot("code", 0, 0, 0.56, 0.74, C),
-        Slot("trace", 0.60, 0, 0.40, 0.74, ("prose", "table")),
-        Slot("note", 0, 0.78, 1.0, 0.22, P, False),
+        Slot("code", 0, 0.04, 0.56, 0.62, C),
+        Slot("trace", 0.60, 0.04, 0.40, 0.62, ("prose", "table")),
+        Slot("note", 0, 0.72, 1.0, 0.24, P, False),
     ), density="high",
         note="Code beside the state it produces. Never code alone."),
 

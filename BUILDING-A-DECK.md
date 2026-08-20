@@ -58,10 +58,43 @@ Each idea gets 3 to 15 slides, one header slide at the front, and headerless
 after that. Fewer than three slides and it was a point belonging inside its
 neighbour. More than fifteen and the room has forgotten the header.
 
-### 2 · Evidence, before a word of prose
+### 2 · Gather thousands of resources, before a word of prose
 
-Find the figures first. Everything after this is shaped by what you found, which
-is why finding it later means rewriting.
+Not a source. Not five. **Search until you stop finding new things**, which for
+any real subject is hundreds of queries and thousands of candidate items. This
+is the step people cut, and cutting it is what produces a deck that is a reskin
+of whichever book came up first.
+
+Everything after this is shaped by what you found, which is why finding it later
+means rewriting.
+
+**What the volume is for.** You are not looking for enough figures. You are
+looking for the *best* figure for each claim, and you cannot know which is best
+until you have seen fifty. A thousand candidates yielding sixty used is a normal
+ratio. The ones you throw away are what make the ones you keep defensible.
+
+**Search along every axis, not one.** Rerun the same idea in the vocabulary of
+each field that touches it, in each decade it was active, and in each register:
+
+```bash
+# breadth: the same concept, many phrasings, many venues
+for q in "elliptic curve pairing tutorial" "bilinear map cryptography lecture notes" \
+         "pairing based signatures survey" "Weil Tate pairing implementation" \
+         "pairing friendly curves benchmark" ; do
+  python3 scripts/slidi_harvest.py "$q" -n 25 --out corpus/figs
+done
+```
+
+Then go where a search engine does not: the specification, the standards body,
+the reference implementation's own documentation, the original paper the book's
+figure was redrawn from, conference talk slides, lecture notes, a maintainer's
+write-up of an outage. Every one of those fails differently, which is the point.
+
+**Keep the ledger honest.** Every fetch lands in `ledger/downloads.jsonl` with
+its URL, size and SHA-256. That file is the record of what the deck was built
+from once the sources are deleted.
+
+**Then measure everything before you plan around it.**
 
 ```bash
 python3 scripts/slidi_harvest.py "elliptic curve pairing tutorial" --out corpus/figs
@@ -106,10 +139,55 @@ it reads as an afterthought. The validator enforces both ends.
 Never open an idea on its densest slide. The first slide after a header is a
 landing.
 
-### 4 · The manuscript. Do not skip this.
+### 4 · The design document. One file, two paragraphs per slide, before any code.
 
-**Write `plan/MANUSCRIPT.md` before you write any build script.** Two paragraphs
-per slide: what is on the canvas, and what the presenter says while it is up.
+**Write `plan/MANUSCRIPT.md` before you write a single line of `build.py`.**
+This file is not optional, not a summary, and not written afterwards. If it does
+not exist, you are not ready to build and nothing you produce will be worth
+looking at.
+
+Every slide in the deck gets a numbered entry with **exactly two paragraphs**.
+
+**Paragraph one is the design.** Written for whoever has to rebuild this slide
+and must not guess. It states, in prose rather than a list:
+
+- the template chosen and why that one rather than the two nearest
+  alternatives, in terms of the evidence rather than in terms of taste;
+- what occupies each slot, named slot by slot;
+- which figure, its source and figure number, its pixel dimensions, its
+  measured lettering height, the width it needs to clear the legibility floor
+  and the width the slot actually gives it;
+- whether it was cropped, to what, and what was removed;
+- the scaling: whether the figure is width-bound or height-bound in that
+  slot, and what that means if the figure is ever replaced;
+- the information on the canvas: how many lines of prose, how many table
+  rows, how many code lines, and the fill fraction you expect;
+- what was deliberately left off the canvas and pushed into the spoken note.
+
+**Paragraph two is the teaching.** What the presenter actually says while the
+slide is up, in the presenter's voice, not a description of what they might say.
+It must carry:
+
+- the claim, stated once, in words the room already has;
+- where this connects backwards to an earlier slide and forwards to a later one,
+  named by number, so the deck is an argument rather than a sequence;
+- the thing that is not on the canvas and never will be: the history, the
+  motivation, the objection somebody in the room is about to raise;
+- something of yours. A failure you saw with the date and what it cost, an
+  opinion you will defend and the reason, a number you measured, a thing you
+  tried that did not work. At minimum one slide per idea must carry this, and
+  more is better.
+
+**Craft every slide.** Not "fill in the template" and not "write until the
+validator stops complaining". Ninety slides is ninety separate acts of design,
+and the difference between a deck people remember and a deck people endure is
+almost entirely made here, before any code exists.
+
+Why this is a hard rule: prose written inside a build script, between two
+validator error messages, is prose optimised to clear an error message. It comes
+out correct, cited, legible and dead. There is a deck in this repository that
+proves it: 91 slides, zero fit errors, no author anywhere in it, because the
+manuscript was never written.
 
 This is the step that gets skipped and it is the step that decides whether the
 deck is any good. Prose written inside a build script, between two validator
@@ -117,14 +195,6 @@ error messages, is prose optimised to clear an error message. It comes out
 correct, cited, legible and dead. There is a deck in this repository that proves
 it: 91 slides, zero errors, no author anywhere in it, because the manuscript was
 never written.
-
-While writing it, put something of yours in every idea. At least one slide per
-idea must be a slide that could not have come from the reading:
-
-- a failure you saw, with the date and what it cost;
-- an opinion you will defend, and the reason;
-- a number you measured yourself;
-- something you tried that did not work.
 
 If someone who knows the subject cannot tell which sentences are yours, there is
 nothing of you in it.
@@ -153,6 +223,16 @@ python3 decks/<name>/build.py
 ```
 
 Errors block rendering and every one carries the numbers. Warnings are decisions.
+
+**Emptiness is an error, not a warning.** A slide whose content fills under 58%
+of its boxed area is rejected, and between 58% and 70% it is flagged. Too much
+space on a slide is the most common complaint about a generated deck and the
+easiest to ignore when it is only advice, so it is not advice.
+
+The fix is never to shrink the boxes until the number passes. It is to say more,
+or to move to a template whose boxes are smaller because it also carries a
+figure. If a slide genuinely has three sentences in it, it is not a slide; it is
+a sentence belonging to its neighbour.
 A warning you accept must be written into `plan/DECK-PLAN.md` with the reason,
 because an accepted warning that is not recorded reads as an oversight later.
 
@@ -224,8 +304,10 @@ If the words are wrong, no pixel check will tell you. That part is still yours.
 ## The rules you will be tempted to break, and must not
 
 1. **No figure you drew yourself.** Download the published one and cite it.
-2. **No more than a third of the figures from one work.**
-3. **The manuscript comes before the build script.** Always.
+2. **Thousands of candidate sources, and no more than a third of the figures
+   from any one work.**
+3. **The design document comes before the build script.** Two paragraphs per
+   slide, design and teaching, every slide, always.
 4. **Zero validator errors before rendering.** Not "mostly zero".
 5. **Zero slop hits before rendering.**
 6. **Never claim you looked at slides you cannot see.** Run the verifier and say

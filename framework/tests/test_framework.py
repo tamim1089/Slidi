@@ -76,7 +76,8 @@ check("overflow is an error",
 thin = Slide(BY_NAME["TABLE_LEDE"],
              {"lede": Prose(["short"]), "table": Table(["a"], [["1"]]),
               "note": Prose(["short"])}, notes="x")
-check("dead space is caught", any("dead space" in p for p in thin.problems()))
+check("emptiness is caught", any("empty space" in p or "dead space" in p
+                                     for p in thin.problems()))
 tallfig = Figure("/x", 800, 1600, glyph_px=8)
 fs = Slide(BY_NAME["FIGURE_LEFT"],
            {"figure": tallfig, "note": Prose(["a"])}, notes="x")

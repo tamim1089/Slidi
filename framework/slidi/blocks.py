@@ -41,9 +41,13 @@ class Metrics:
     """
     canvas_w: int = 980
     canvas_h: int = 552
-    pad_x: int = 42
-    pad_y_top: int = 26
-    pad_y_bottom: int = 34        # reserves the reference strip
+    # Margins are as tight as a projected slide tolerates. Generous margins
+    # read as restraint on a page and as emptiness on a screen, because a
+    # screen has no edge the eye can rest against: the room simply sees a
+    # smaller slide. 36px on a 980px canvas is a shade under 4%.
+    pad_x: int = 36
+    pad_y_top: int = 20
+    pad_y_bottom: int = 30        # reserves the reference strip
 
     header_px: int = 24
     header_leading: float = 1.20

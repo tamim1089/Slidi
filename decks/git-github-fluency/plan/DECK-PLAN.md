@@ -269,3 +269,23 @@ fences inside raw HTML, blank lines inside those fences tore a slide in half,
 angle brackets in prose were parsed as tags and killed two slide components
 outright, and every mixed content slot was being vertically centred so that
 paired columns started at different heights.
+
+
+## Status: this deck does not currently pass its own validator
+
+After the emptiness rule was tightened, 36 of these 91 slides are rejected for
+filling under 58% of their boxed area, with a mean fill in the forties. That is
+not a regression in the rule. It is the rule finally measuring the thing the
+deck was criticised for, and agreeing.
+
+The cause is recorded plainly: this deck was built without a design document.
+The prose was written inside `build.py` between validator errors, which produced
+slides that clear a constraint and say very little. Three templates were also
+sized for eighteen lines of text where a slide holds six, and have been
+tightened; that accounts for two of the thirty-six.
+
+The remaining thirty-four need content, not geometry. The fix is a rebuild from
+a proper `MANUSCRIPT.md`, two paragraphs per slide, with figures gathered from
+several hundred candidates across five or six kinds of source rather than
+fifty-five taken out of one book. Padding the existing slides to clear the
+threshold would be exactly the failure the threshold exists to catch.

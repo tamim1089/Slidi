@@ -68,7 +68,11 @@ class Slot:
         """
         if self.align:
             return self.align
-        if "figure" in self.accepts or "equation" in self.accepts:
+        # Centre only a slot that holds nothing but an object. A slot that
+        # *also* takes prose or a table is a content column, and centring it
+        # leaves its first line floating below its own heading while the
+        # column beside it starts somewhere else entirely.
+        if set(self.accepts) <= {"figure", "equation"}:
             return "center"
         return "start"
 

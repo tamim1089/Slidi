@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from slidi.blocks import M, Prose, Table, Figure, Callouts
+from slidi.blocks import M, Prose, Table, Figure, Callouts, Code
 from slidi.templates import TEMPLATES, BY_NAME
 from slidi.deck import Slide, Idea
 from slidi.render import css
@@ -43,8 +43,17 @@ check("maths in prose", "<Kt" in Prose(["cost is $e(A,B)$ here"]).render())
 check("maths in a table cell", "<Kt" in Table(["x"], [["$g_2$"]]).render())
 check("maths in a callout label",
       "<Kt" in Callouts([("$A$", "the signature")]).render())
+code = Code(["$ a && b", "", "x <- y"], lang="bash").render()
+check("code renders as <pre>, not a fence", code.startswith("<pre") and "```" not in code)
+check("code has no blank source line", "\n\n" not in code)
+check("code escapes angle brackets", "&lt;-" in code)
+check("empty code line survives as a span", "&nbsp;" in code)
 check("prose without maths is untouched",
       Prose(["plain words"]).render() == "<p>plain words</p>")
+check("prose escapes angle brackets",
+      "&lt;branch&gt;" in Prose(["use <branch> here"]).render())
+check("backtick spans become code elements",
+      "<code>git add</code>" in Prose(["run `git add` first"]).render())
 check("no blank line between paragraphs",
       "\n\n" not in Prose(["one", "two", "three"]).render())
 from slidi.render import render_slide

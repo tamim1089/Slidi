@@ -102,8 +102,24 @@ def glyph_stats(path: str) -> GlyphStats:
 
     Taking a plain median fails on diagrams, where a handful of enormous shapes
     drag it upward. The lower 85th percentile isolates the lettering.
+
+    Measured at both polarities. A diagram that sets its labels in white on a
+    coloured box gives up almost nothing to a single-polarity binarisation: the
+    light lettering becomes background and only the stray dark marks survive, so
+    the estimate collapses and a perfectly readable figure is reported as
+    illegible. Pro Git's file-lifecycle diagram measured 11px that way and 40px
+    the right way. Whichever polarity yields the taller, better-supported glyph
+    is the lettering.
     """
-    bw = trim(binarize(load_gray(path)))
+    a = _glyph_one(binarize(load_gray(path)))
+    b = _glyph_one(binarize(255 - load_gray(path)))
+    if b.n_glyphs >= 8 and b.median_h > a.median_h:
+        return b
+    return a
+
+
+def _glyph_one(bwin) -> GlyphStats:
+    bw = trim(bwin)
     comps = _components(bw)
     if len(comps) < 8:
         return GlyphStats(0.0, 0.0, 0.0, len(comps), 0.0)

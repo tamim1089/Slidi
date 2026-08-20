@@ -89,6 +89,7 @@ def esc(t) -> str:
 
 
 _MATH = re.compile(r"\$([^$]+)\$")
+_CODE = re.compile(r"`([^`]+)`")
 
 
 def tex(t: str) -> str:
@@ -98,7 +99,17 @@ def tex(t: str) -> str:
     renders inside a raw <div>, so a dollar span written by an author would
     otherwise print its own dollar signs. Routing all text through this means
     an author can write maths anywhere without knowing any of that.
+
+    Backtick spans get the same treatment for the same reason: markdown does
+    not run here, so `git switch` would print its own backticks. It becomes a
+    real <code> element instead.
+
+    Callers escape first. Angle brackets are the trap: a placeholder written
+    naturally as <branch> is read as the start of a tag and takes the whole
+    slide component down with it, and the only symptom is one line in a console
+    log during export.
     """
+    t = _CODE.sub(lambda mo: f"<code>{mo.group(1)}</code>", t)
     return _MATH.sub(lambda mo: f'<Kt f="{mo.group(1).replace(chr(34), chr(39))}"/>',
                      t)
 
@@ -178,7 +189,7 @@ class Prose(Block):
         # block closes the block, after which markdown resumes and swallows
         # whatever follows: indented four spaces, the next <p> becomes a code
         # block and prints its own tags on the slide.
-        return "\n".join(f"<p>{tex(p)}</p>" for p in self.paragraphs)
+        return "\n".join(f"<p>{tex(esc(p))}</p>" for p in self.paragraphs)
 
     def describe(self) -> str:
         n = sum(len(re.sub(r"<[^>]+>", "", p)) for p in self.paragraphs)
@@ -344,7 +355,7 @@ class Callouts(Block):
         return rows * (m.callout_px * 2.1) + m.gap_px
 
     def render(self) -> str:
-        items = "\n".join(f"  <div><b>{tex(k)}</b> {tex(v)}</div>"
+        items = "\n".join(f"  <div><b>{tex(esc(k))}</b> {tex(esc(v))}</div>"
                           for k, v in self.terms)
         return f'<div class="ann">\n{items}\n</div>'
 
@@ -376,7 +387,30 @@ class Code(Block):
         return self.min_width(m) > w
 
     def render(self) -> str:
-        return f"```{self.lang}\n" + "\n".join(self.lines) + "\n```"
+        """A <pre>, never a fenced block, and never a blank source line.
+
+        Two separate traps, both of which broke a real deck at export time
+        with nothing worse than a console warning.
+
+        A markdown fence inside a raw <div> is not a fence, because markdown
+        does not run inside raw HTML; the backticks print as backticks.
+
+        Worse, a blank line anywhere inside a raw HTML block *ends* the block,
+        after which markdown resumes on the remaining lines. A code sample with
+        an empty line in it therefore tears its own slide in half. So an empty
+        line is emitted as a span holding a non-breaking space: the rendered
+        line is still empty, but the source line is not.
+
+        Angle brackets are escaped, because an unescaped one in a shell trace
+        (`<- like this`) is read as the start of a tag and takes the whole Vue
+        component down with it.
+        """
+        out = []
+        for ln in self.lines:
+            out.append(f"<span class='cl'>{esc(ln) if ln.strip() else '&nbsp;'}"
+                       f"</span>")
+        body = "\n".join(out)
+        return f'<pre class="slidi-code" data-lang="{self.lang}"><code>{body}</code></pre>'
 
     def describe(self) -> str:
         return f"code {len(self.lines)} lines"

@@ -142,6 +142,22 @@ first; choose the template second.
 | `Aside` | the light beat | **requires** a credit; one or two per deck |
 | `Refs` | the source strip | pinned by the layout, costs no flow height |
 
+### Never take them all from one place
+
+No more than about a third of a deck's figures may come from a single work. A
+deck built entirely out of one book is that book with your headlines on it, and
+it inherits that book's framing, order and omissions along with its pictures.
+Count your citations by source; if the largest group is over a third, you stopped
+searching too early.
+
+### Two slides per idea must come from you
+
+The validator can prove a slide fits and cannot tell you whether anyone should
+care. Every idea needs at least one slide that could not have come from the
+reading: a failure you saw, an opinion you will defend, a number you measured, a
+thing you tried that did not work. Without those a deck is correct, legible,
+well cited and dead.
+
 ### Always measure figures
 
 ```python

@@ -3080,6 +3080,78 @@ the most credibility to ship.
 
 ---
 
+# Part 36b · Two failures that survive every other rule in this document
+
+## 36b.1 One source is not research, it is a reskin
+
+**No more than about a third of a deck's figures may come from a single work.**
+
+Searching once, finding the canonical book on the subject, and taking fifty-five
+figures out of it is not sourcing. It is republishing somebody's book with your
+own headlines on top, and an audience that has read that book will recognise it
+inside three slides. Worse, a deck sourced from one work inherits that work's
+framing whole: the same order, the same emphasis, the same worked examples, the
+same things left out. You end up presenting an argument you never made.
+
+This was learned on a git deck. Every figure came from Pro Git. Each individual
+choice was defensible, the licence was clean, the citations were right, and the
+result was still a slide-shaped copy of chapters one to six.
+
+**What to do instead.** Keep searching after the first good source. Different
+kinds of source fail differently, and that is the point of using several:
+
+| Source kind | What it gives that the others do not |
+|---|---|
+| the canonical book | the reference diagram everyone already recognises |
+| an original paper | the figure as its author first drew it, with the notation they chose |
+| a specification or manual | the exact wording of a rule, from the body that decides it |
+| a measurement study | numbers with error bars and a method section |
+| a talk or a lecture | the explanation a person gives out loud when a book is not watching |
+| a production write-up | what broke, in a real system, with dates |
+
+A deck drawing on five kinds of source has a shape none of them has alone. A deck
+drawing on one has that one's shape.
+
+**The check.** Group your figure citations by work and count. If the largest
+group is over a third, you stopped searching too early. Go back and find the
+paper the book's figure was redrawn from, which is usually one search away and is
+usually better.
+
+## 36b.2 A deck with no stake in anything is soulless
+
+Correct, legible, well cited, and dead is a real outcome and this document will
+not save you from it. Every rule here removes a defect; none of them adds a
+reason for a person to sit through the thing.
+
+**What is actually missing when a deck reads as soulless:**
+
+- **No position.** Nothing on any slide could be disagreed with. A talk that only
+  reports has no author. Somewhere you must say *this is the right way and here
+  is what I think of the alternative*, and be willing to defend it.
+- **No cost paid by anyone.** Abstractions with no victim. Name the outage, the
+  afternoon lost, the key that leaked, the branch nobody could merge. Specific
+  damage is what people remember and it is the one thing a textbook figure
+  cannot supply.
+- **No first person.** Not a single sentence that only you could have written.
+  What you got wrong the first time. What surprised you. What you still do not
+  understand about it.
+- **No surprise.** Every slide follows from the one before. Somewhere there must
+  be a fact that makes the room sit up: a number nobody expects, a mechanism that
+  is stranger than it should be, a thing that is true and feels false.
+- **No jokes, no meanness, no warmth.** Register that never varies reads as a
+  machine even when a person wrote it.
+
+**The fix is not decoration.** It is not colour, an icon, or a photograph. It is
+one or two slides per idea that could not have come from the reading, because
+they came from you: a war story, an opinion with a reason, a measurement you took
+yourself, a thing you tried that did not work.
+
+**The test.** Take the deck's headlines and hand them to someone who knows the
+subject. If they cannot tell which sentences are yours and which came out of the
+sources, there is nothing of you in it, and that is what soulless means.
+
+---
+
 # Part 37 · The machine register, and the standing order to write nothing in it
 
 ## 37.0 What this part is and how to obey it

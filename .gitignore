@@ -1,0 +1,43 @@
+# Third-party papers and books. These are other people's work; the repository
+# records what was used and where it came from, and does not redistribute it.
+# See sources/papers/MANIFEST.md and ledger/downloads.jsonl.
+sources/papers/*.pdf
+sources/*.pdf
+
+# Harvested figure corpus, rebuilt from the sources by scripts/slidi_extract.py.
+corpus/
+!corpus/.gitkeep
+
+# Scratch space used while harvesting
+**/_tmp/
+
+# Node
+node_modules/
+.slidev/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor and OS
+.DS_Store
+*.swp
+
+# Symlinked installs (these point outside the repository)
+node_modules
+
+# Circom build artifacts and ceremony files. The circuit, its inputs, the
+# simulation and the resulting proofs are tracked; everything the toolchain
+# regenerates is not. Rebuild with `circom credential.circom --r1cs --wasm --c`
+# and snarkjs, using a powers-of-tau file from the Perpetual Powers of Tau.
+sources/circom-prototype/credential_cpp/
+sources/circom-prototype/credential_js/
+*.ptau
+*.zkey
+*.r1cs
+*.sym
+*.wtns

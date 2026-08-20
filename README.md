@@ -13,12 +13,20 @@ render until they come out.
 
 ---
 
+## Building a deck
+
+**Start with [`BUILDING-A-DECK.md`](BUILDING-A-DECK.md).** It is the order of
+work, what to read before starting, which script runs at which step, and how to
+verify an exported deck when you cannot see images.
+
+---
+
 ## What is here
 
 | Directory | Contents |
 |---|---|
 | `framework/` | The layout model: blocks, slots, 28 templates, deck-sequence rules, and a renderer that generates the stylesheet from the same geometry the validator measured |
-| `scripts/` | Figure extraction, classification, legibility measurement, web harvesting with a provenance ledger, and a prose checker |
+| `scripts/` | Figure extraction, classification, legibility measurement, margin trimming, web harvesting with a provenance ledger, a prose checker, and a vision-free verifier for an exported PDF |
 | `skills/` | The written guidance, 4,275 lines of it, including the complete failure catalogue |
 | `decks/` | A finished 47-slide deck on BBS+ selective-disclosure credentials for consortium healthcare |
 | `components/` | Vue components that survive Slidev's markdown pipeline |

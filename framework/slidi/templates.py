@@ -118,59 +118,15 @@ class Template:
                         f"{self.name}: slots {a.name} and {b.name} overlap")
 
     def fit(self, blocks: dict[str, Block], m: Metrics = M) -> list[str]:
-        """Every problem with putting `blocks` in this template. Empty is good."""
-        problems: list[str] = []
-        for s in self.slots:
-            b = blocks.get(s.name)
-            if b is None:
-                if s.required:
-                    problems.append(f"slot '{s.name}' is required and empty")
-                continue
-            if b.kind not in s.accepts:
-                problems.append(
-                    f"slot '{s.name}' takes {'/'.join(s.accepts)}, got {b.kind}")
-                continue
-            _, _, sw, sh = s.px(m)
+        """Every problem with putting `blocks` in this template. Empty is good.
 
-            if b.kind == "figure":
-                # a contained figure never overflows; it scales until the
-                # binding dimension touches. Judge legibility against the width
-                # it actually occupies, which a short slot reduces.
-                eff_w = b.fitted_width(sw, sh)
-                min_w = b.min_width(m)
-                if min_w > eff_w + 1:
-                    limit = "height" if eff_w < sw - 1 else "width"
-                    problems.append(
-                        f"slot '{s.name}': {b.describe()} renders "
-                        f"{eff_w:.0f}px wide (slot {limit}-bound) but needs "
-                        f"{min_w}px for its lettering to clear the floor")
-                continue
-
-            need_h = (b.height(sw, m, s.size) if b.kind == "prose"
-                      else b.height(sw, m))
-            if need_h > sh + 1:
-                problems.append(
-                    f"slot '{s.name}': {b.describe()} needs {need_h:.0f}px "
-                    f"of height, slot has {sh}px "
-                    f"(cut ~{int((need_h - sh) / (m.body_px * m.body_leading))} lines "
-                    f"or choose a taller template)")
-            min_w = b.min_width(m)
-            if min_w > sw:
-                problems.append(
-                    f"slot '{s.name}': {b.describe()} needs {min_w}px of width, "
-                    f"slot has {sw}px")
-            if b.kind == "table":
-                wraps = b.wraps_at(sw, m)
-                if wraps:
-                    problems.append(
-                        f"slot '{s.name}': table columns {wraps} will wrap; "
-                        f"shorten those cells")
-            if b.kind == "code" and b.overflows(sw, m):
-                problems.append(f"slot '{s.name}': code line too long for {sw}px")
-        for name in blocks:
-            if self.slot(name) is None and name != "refs":
-                problems.append(f"no slot named '{name}' on {self.name}")
-        return problems
+        A thin reading of `slidi.cost.slide_cost`, which is where the rules
+        actually live. They were duplicated here once and the two copies
+        disagreed within a day, which is the argument for rules being data in
+        one place rather than branches in several.
+        """
+        from .cost import slide_cost
+        return list(slide_cost(self, blocks, m).reasons)
 
     def fill(self, blocks: dict[str, Block], m: Metrics = M) -> float:
         """How much of the slide's boxed area the content actually occupies.

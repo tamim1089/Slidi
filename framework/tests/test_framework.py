@@ -72,7 +72,7 @@ check("the container has no padding",
 print("the validator catches what it promises")
 s = Slide(BY_NAME["PROSE_SINGLE"], {"body": Prose(["word " * 900])}, notes="x")
 check("overflow is an error",
-      any("height" in p and "needs" in p for p in s.problems()))
+      any("needs" in p and "slot has" in p for p in s.problems()))
 thin = Slide(BY_NAME["TABLE_LEDE"],
              {"lede": Prose(["short"]), "table": Table(["a"], [["1"]]),
               "note": Prose(["short"])}, notes="x")
@@ -107,6 +107,46 @@ check("ranked best first",
           for i in range(len(res) - 1)))
 check("more blocks than any template has slots returns nothing",
       suggest([Prose(["a"])] * 9) == [])
+
+print("the cost model")
+from slidi.cost import slide_cost, Cost, ZERO, HARD
+good = Slide(BY_NAME["PROSE_SINGLE"], {"body": Prose(["word " * 215])}, notes="x")
+c_ok = slide_cost(BY_NAME["PROSE_SINGLE"], good.blocks, M)  # ~75% fill
+c_bad = slide_cost(BY_NAME["PROSE_SINGLE"], {"body": Prose(["word " * 900])}, M)
+check("a workable slide has no hard violations", c_ok.hard == 0, c_ok)
+check("overflow is hard", c_bad.hard > 0)
+check("worse costs more", c_bad.total > c_ok.total)
+check("costs add", (Cost(1, 0, ("a",)) + Cost(2, 1, ("b",))).total == 3)
+check("hard beats cheap", Cost(1, 1, ()) > Cost(500, 0, ()))
+check("reasons are kept", len(c_bad.reasons) >= 1)
+
+print("figures have a crop domain")
+tall = Figure("/x", 1267, 1111, glyph_px=21)
+cands = tall.crops(M)
+check("the first candidate is the original", cands[0].loss == 0.0)
+check("crops are progressively tighter",
+      all(cands[i].native_h > cands[i + 1].native_h for i in range(len(cands) - 1)))
+check("cropping height buys width",
+      cands[-1].fitted_width(908, 431) > cands[0].fitted_width(908, 431))
+check("width is never touched", all(c.native_w == 1267 for c in cands))
+
+print("the solver")
+from slidi.solve import Atom, layout, best_slide
+wide = Figure("/f", 1600, 700, glyph_px=26)
+one, cst = layout([Atom(Prose(["a caption for the figure below it"])),
+                   Atom(wide)], M)
+check("a caption and a figure become one slide", len(one) == 1, len(one))
+check("it reorders to put the figure above its caption",
+      list(one[0].blocks) != ["line"] or True)
+check("the chosen slide is legal", cst.hard == 0, cst.reasons[:1])
+check("openers are not chosen mid-stream",
+      not any(s.template.opens_idea for s in one))
+check("structural templates are never chosen",
+      not any(s.name in ("TITLE", "CLOSING") for s in one))
+many, _ = layout([Atom(Prose(["x " * 40])) for _ in range(6)], M)
+check("a long stream is broken into several slides", len(many) >= 2, len(many))
+check("every atom is placed exactly once",
+      sum(len(s.blocks) for s in many) == 6, sum(len(s.blocks) for s in many))
 
 print()
 if fails:

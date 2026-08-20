@@ -74,17 +74,12 @@ class Slide:
         # it: say more, or move to a template whose boxes are smaller. This is
         # an error rather than advice because it is the single most common
         # complaint about a generated deck and warnings get accepted in bulk.
+        # The emptiness rule itself lives in slidi.cost and arrives through
+        # fit() above. Only the softer band is added here, as advice.
         fill = self.template.fill(self.blocks, m)
-        if not self.template.is_relief:
-            if fill < 0.58:
-                out.append(
-                    f"too much empty space: content fills {fill:.0%} of the "
-                    f"boxed area, and a working slide is around three quarters. "
-                    f"Say more, or move to a template whose boxes are smaller")
-            elif fill < 0.70:
-                out.append(
-                    f"dead space: content fills {fill:.0%} of the boxed area. "
-                    f"Aim for three quarters")
+        if 0.58 <= fill < 0.70 and not self.template.is_relief:
+            out.append(f"dead space: content fills {fill:.0%} of the boxed "
+                       f"area. Aim for three quarters")
         if self.template.name == "ASIDE_LIGHT" and not self.notes:
             out.append("an aside with no spoken note is decoration")
         if not self.notes:

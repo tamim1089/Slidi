@@ -185,6 +185,40 @@ legibility rule silently stops applying.
 
 ## 4 · Choosing a template
 
+### Better: do not choose, and do not break the slides either
+
+`slidi.suggest` ranks templates for content you have already divided into
+slides. `slidi.solve` does the harder thing: hand it the whole stream of blocks
+for an idea and it decides where the slide boundaries go, which template each
+slide gets, and how tightly each figure is cropped, all at once.
+
+```python
+from slidi.solve import Atom, explain
+print(explain([Atom(lede), Atom(fig, keep_with_previous=True), Atom(table)]))
+```
+
+It is Knuth and Plass's line-breaking algorithm one level up: blocks are words,
+slides are lines, a template's slot geometry is the line width, and `slidi.cost`
+is the badness function. Dynamic programming rather than a greedy pass, because
+a slide that reads well on its own can leave the next one with a table and
+nothing to put beside it.
+
+`Atom` carries the manuscript's intentions: `glue` is the extra cost of breaking
+before this block, and `keep_with_previous` forbids the break outright.
+
+Two things it does that a person doing this by hand reliably gets wrong. It
+searches template, slot assignment and figure crop *together*, because they
+trade against each other: a figure that fails in a wide short box passes in a
+tall one, or passes uncropped once the slide carries less prose. And it prefers
+the gentlest crop that clears the legibility floor rather than the one with the
+lowest total cost, because a smaller figure raises the fill fraction of
+everything beside it and a cost-minimising search will keep cropping for that
+reason alone.
+
+Run on a real idea it produced three slides at 99% fill needing no crop at all,
+where the same content laid out by hand had been cropped by 6% and left at 55%.
+
+
 **Do not choose one. Ask what fits.** Picking a layout and then pouring content
 into it is the wrong order, and it is the order that produces the two failures
 people actually complain about: a slide that overflows, and a slide that is half

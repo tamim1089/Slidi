@@ -24,7 +24,7 @@ from __future__ import annotations
 import math
 import re
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 
@@ -209,6 +209,8 @@ class Figure(Block):
     native_h: int = 0
     glyph_px: float = 0.0        # measured lettering height, 0 if none
     alt: str = ""
+    loss: float = 0.0            # fraction of the original area a crop gave up
+    crop_of: str = ""            # the uncropped source, when this is a crop
     kind: str = "figure"
     weight: float = 2.0
 
@@ -247,6 +249,32 @@ class Figure(Block):
         if not self.native_w or not self.native_h:
             return float(slot_w)
         return min(float(slot_w), slot_h * self.native_w / self.native_h)
+
+    def crops(self, m: Metrics = M, steps: int = 6) -> list["Figure"]:
+        """This figure, and the tighter versions of it a solver may choose.
+
+        A figure is not a fixed measurement. It is a variable whose domain is
+        every crop between "as published" and "the part that carries the
+        claim", and the solver is allowed to pick one. Cropping height is the
+        lever that matters: a figure that fails is almost always height-bound,
+        meaning it is not too small but too tall for the width its own
+        lettering needs, and removing dead height buys width for free.
+
+        Each candidate carries `loss`, the fraction of the original area given
+        up, so the search can prefer the gentlest crop that works instead of
+        the tightest one that fits.
+        """
+        out = [self]
+        if not (self.native_w and self.native_h):
+            return out
+        for i in range(1, steps + 1):
+            f = 1.0 - 0.06 * i                  # 94% down to 64% of the height
+            h = int(self.native_h * f)
+            if h < 80:
+                break
+            out.append(replace(self, native_h=h, loss=round(1 - f, 3),
+                               crop_of=self.src))
+        return out
 
     def min_width(self, m: Metrics = M, ratio: float = 0.5) -> int:
         """Narrowest width at which the lettering clears the legibility floor.

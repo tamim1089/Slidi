@@ -35,7 +35,8 @@ reference you will look up when the validator names a section.
 | `scripts/figure_metrics.py` | step 2, via the framework | is this a figure or a slab of body text, and how tall is its lettering |
 | `scripts/slidi_trim.py` | step 2 | crop dead margin so a figure's lettering clears the floor |
 | `scripts/slidi_legibility.py` | step 2 | which figures are too small to read, before you plan around them |
-| `python3 build.py` | steps 5 to 7 | the validator: fit, legibility, dead space, and the sequence rules |
+| `slidi.solve` | step 5 | decides slide breaks, templates and figure crops together, by dynamic programming over the block stream |
+| `python3 build.py` | steps 5 to 7 | the validator: fit, legibility, emptiness, and the sequence rules |
 | `scripts/slidi_slop.py` | step 7 | is any of this written in the machine register |
 | `scripts/slidi_verify.py` | step 8 | everything a person would catch by paging through the PDF |
 
@@ -203,9 +204,22 @@ Also write `plan/DECK-PLAN.md`: ideas, slide-by-slide claim headlines, the
 evidence for each, and the exit test. Headlines are claims, not topic labels. A
 headline that could sit on a slide about any subject is not a headline.
 
-### 5 · Blocks, then ask what fits
+### 5 · Blocks, then let the solver lay them out
 
-Turn the manuscript into `Block` objects. Then **do not choose a template**:
+Turn the manuscript into `Block` objects, wrap each in an `Atom`, and let
+`slidi.solve` decide the slide breaks, the templates and the crops together:
+
+```python
+from slidi.solve import Atom, explain
+print(explain([Atom(lede), Atom(fig, keep_with_previous=True), Atom(table)]))
+```
+
+`glue` is the extra cost of breaking before a block; `keep_with_previous`
+forbids it. Those two numbers are how the manuscript's argument survives being
+packed into slides.
+
+If you want to place a single slide by hand instead, ask what fits rather than
+choosing:
 
 ```python
 from slidi.suggest import explain

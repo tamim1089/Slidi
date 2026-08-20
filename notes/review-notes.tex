@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+
+\usepackage{microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing{\section}{0pt}{1.6em}{0.5em}
+\titlespacing{\subsection}{0pt}{1.2em}{0.35em}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\linespread{1.04}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\bbs}{BBS\kern-0.13em+}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Working notes on the consortium healthcare ZKP paper}\\[0.35em]
+{\normalsize Errors found, and one thing worth adding}\\[0.6em]
+{\small 20 August 2026}
+\end{center}
+
+\vspace{0.8em}
+
+\section{Scope}
+
+These notes cover the files in the \code{ResearchZPK} directory, with most of the
+attention on the paper in \code{DrsFinalResearchPaper}. That folder holds one file,
+\code{consortium\_healthcare\_zkp\_paper (4).docx}. The PDF with the same content sits
+in the parent directory rather than in that folder, and its text is identical, so I
+treated the two as one document. It runs eight pages in IEEE two-column format, with
+24 references, four tables, three figures and eleven numbered equations.
+
+I also read the initial draft, the metadata document, both research proposals, the
+circom prototype under \code{zk-healthcare}, the UPPR paper that prototype is based on,
+and the Jupyter notebook.
+
+\section{Where the paper stands}
+
+The paper makes one argument and defends it. Healthcare consortia have been building
+zero-knowledge authentication on zk-SNARK circuits, and that is the wrong primitive for
+the setting. \bbs{} fits better for two reasons that both come down to cost. A circuit
+approach needs a new arithmetic circuit for every credential schema, usually with its
+own trusted setup, while \bbs{} needs only a new attribute list under the same key pair.
+And a circuit prover pays a cost that grows with circuit size on every authentication,
+while a \bbs{} presentation proof has fixed structure no matter how large the schema is.
+
+The trick that carries the schema half of that argument is in Section V-B. Message
+generators come from $h_k = \mathrm{HashToG}_1(\text{schema-id} \parallel k)$, so a new
+device certificate format costs a committee agreeing on a string. There is no ceremony.
+In a consortium where schemas keep changing, that is the difference between something
+deployable and something that is not.
+
+Section V-E is the best paragraph in the paper. It says that q-SDH covers unforgeability
+only, that the hiding property of the presentation proof comes from somewhere else, and
+that neither property implies the other. Applied papers gloss over this constantly. A
+reviewer who works in the area will read that sentence and take the rest more seriously.
+
+The revocation section is good too. Table IV compares accumulators against the W3C
+Bitstring Status List and picks the status list on maturity and client cost. Then it says
+out loud that a scheme which stops a verifier correlating presentations also stops that
+verifier from ever reporting abuse. Naming that tension is worth more than the mechanism
+choice itself. Section 4 of these notes is about closing it.
+
+\section{Three problems}
+
+\subsection{The threshold citation points at the wrong paper}
+
+Section V-F says \emph{``we adopt the approach of prior work [23]''} for threshold-friendly
+\bbs{} signing. Reference [23] is Shamir's 1979 paper on secret sharing. That paper does not
+contain a threshold \bbs{} signing protocol. The one you want is [24], ``Threshold \bbs{}
+Signatures for Distributed Anonymous Credential Issuance'', IACR ePrint 2023/602.
+
+I counted in-body use of all 24 references. [24] never appears in the body at all. Neither
+does [18], the W3C Verifiable Credentials Data Model. So [23] and [24] appear to be
+swapped, and [18] is stranded in the list with nothing pointing to it.
+
+This matters more than an ordinary citation slip because of what the paragraph says just
+before it. The text correctly points out that the \bbs{} signing exponent $1/(x_i + e)$ is
+not linear in $x_i$, so Lagrange-summing partial signatures does not produce a valid
+signature. That is the right observation, and it is the hard part of the problem. But a
+reviewer who follows the citation lands on a 1979 paper about polynomial interpolation and
+concludes the difficulty was raised and then dropped. The fix takes under a minute and
+removes the most concretely provable error in the paper.
+
+Reference [21] has a milder version of the same problem. Section V-H attributes the
+LegoGroth16 composition pattern to a Dock Labs blog post. That claim deserves the LegoSNARK
+paper by Campanelli, Fiore and Querol from CCS 2019.
+
+\subsection{The notebook contains no cryptography}
+
+You asked whether \code{ZKP for Entity authentication.ipynb} has anything usable in it. The
+role decomposition is sensible. The measurements are not measurements.
+
+\begin{Verbatim}[fontsize=\small,xleftmargin=1.2em,frame=leftline,framesep=8pt]
+class EcPt:
+    def __add__(self, other):
+        return EcPt(self.x + other.x, self.y + other.y)
+
+class PairingGroup:
+    def pair(self, pt1, pt2):
+        return f"pairing({pt1}, {pt2})"
+\end{Verbatim}
+
+\code{EcPt.\_\_add\_\_} adds $x$ and $y$ coordinates as plain integers, which is not
+elliptic curve point addition. \code{PairingGroup.pair} returns a formatted string.
+\code{Bn.random} returns about thirty bits from Python's \code{random} module, against a
+stated modulus of $2^{256}-1$, which is neither prime nor a curve order. The string
+\code{"BLS12-381"} is a label on a class that never touches a curve. \code{generate\_proof}
+multiplies signature coordinates by a scalar and calls that randomisation, and there is no
+commitment, challenge or response step anywhere in the file.
+
+Every millisecond in those plots is therefore the cost of Python integer arithmetic and
+dataclass allocation. None of it can go near the paper. If the venue runs artifact review
+and a reviewer opens the file, the outcome is worse than rejection.
+
+One part is worth keeping. \code{test\_scalability} sweeps attribute counts over 3, 5, 8,
+10, 15 and 20 while holding the revealed count at \code{min(3, count)}. That is exactly the
+right experiment for the schema-independence claim: vary the hidden set, hold the disclosed
+set fixed, show that proof cost does not move. Keep the design and replace what sits
+underneath it.
+
+The general fix for code like this is a known-answer test. The IETF BBS draft ships test
+vectors, and one assertion against a real vector kills a mock immediately, however complete
+its interface looks. Python's operator overloading is what let this go unnoticed. A fake
+group satisfies every call site that a real group satisfies, so the code ran, the plots
+rendered, and verification returned true.
+
+\subsection{The gateway argument is about to date}
+
+Section V-G justifies the gateway role by saying that many IoMT devices lack the budget to
+perform even one pairing operation, \emph{``not merely at higher cost but not at all''}.
+
+There is now a pairing-free variant of BBS. BBS\# comes from Desmoulins, Dumanois, Kane and
+Traor\'e at Orange Innovation, ePrint 2025/619. It keeps q-SDH unforgeability and multi-show
+unlinkability, drops bilinear maps entirely, and runs over ordinary secp256r1 using ECDSA or
+EC-Schnorr, both of which certified secure elements already support. They measured about
+70~ms on an Android StrongBox and under 100~ms for a complete transaction, across an
+iPhone~X, a Samsung A52S and a Samsung S24 Ultra, with ten attributes and one revealed. The
+motivation is eIDAS 2.0, which requires unlinkability while EU-certified hardware does not
+support pairing-friendly curves.
+
+Anyone reviewing in this area will know about it, and the premise as written reads as out
+of date. The fix is small and makes the section better. Replace the two-way split with
+three tiers:
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.06\textwidth}L{0.40\textwidth}L{0.42\textwidth}@{}}
+\toprule
+Tier & Hardware & Mechanism \\
+\midrule
+T1 & Phone or tablet wallet & \bbs{} directly, pairings are fine \\
+T2 & Secure element without pairing support: smartcard-class badges, TEE-backed devices &
+BBS\#, pairing-free, roughly 70~ms \\
+T3 & Implantables and disposable sensors, no asymmetric crypto at all &
+Gateway delegation, Section V-G as written \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This narrows gateway delegation to the tier where nothing else works, which is a stronger
+claim than the one currently made.
+
+\section{What to add: accountable break-glass}
+
+\subsection{Why this should not be a fourth extension}
+
+Section V already carries three extensions. Threshold issuance, gateway attestation and
+range predicates each get about a paragraph, none has a proof, and none has a measurement.
+The draft-to-final diff shows they went in late. The initial draft has Section V with three
+subsections and about 21,700 characters of body text; the final has eight subsections and
+about 35,500. Almost all of the growth is extension material.
+
+A fourth paragraph in the same shape does not help. It makes the paper read as a list, and
+reviewers notice. The paper does not need more surface area. It needs a second thing it
+actually proves, and it needs to give up some of what it already has to make room.
+
+\subsection{The regulatory hook}
+
+45 CFR 164.312(a)(2)(ii), the Emergency Access Procedure, is a Required implementation
+specification under the HIPAA Security Rule. It is not Addressable, so a covered entity has
+no discretion about implementing it. Section 164.312(b), Audit Controls, is Required as
+well, and emergency access has to be logged and attributable to a person.
+
+The design in the paper cannot satisfy both at once. Unlinkable presentation means the
+verifier never learns who broke the glass. That is not a gap in coverage. It is a Required
+control that the design structurally cannot meet, and it sits directly next to the tension
+the paper already identified in Section VII. A reader from health informatics will find it
+within a minute or two.
+
+This is the opening. It is not a feature to bolt on, it is a compliance failure with a
+cryptographic fix that as far as I can tell nobody has published.
+
+\subsection{What already exists}
+
+I checked before proposing it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.28\textwidth}L{0.30\textwidth}L{0.34\textwidth}@{}}
+\toprule
+Work & What it does & Why it is not this \\
+\midrule
+PAPR, ePrint 2023/137 &
+Publicly auditable privacy revocation. An authority deanonymises through an anonymous
+committee and a public bulletin board &
+Authority-initiated and retroactive. Does not model an emergency invoked by the holder at
+presentation time to obtain elevated access \\
+\addlinespace
+Did You Break the Glass Properly?, SECRYPT 2025 &
+Policy-compliance framework with a proof-of-compliance consensus &
+Policy and ledger layer only. No anonymous credentials and no unlinkability \\
+\addlinespace
+Traceable Anonymous Credentials, ePrint 2025/126 &
+Tracing repeated authentications for audit &
+Generic tracing, not conditioned on an emergency and not self-enforcing \\
+\addlinespace
+Operational break-glass literature &
+Elevated accounts, alerting, log review afterwards &
+No cryptographic privacy at any point \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PAPR is the nearest cryptographic work and should be cited and distinguished rather than
+ignored. What it does not do is model an emergency that the holder invokes in order to get
+elevated access, tied to a disclosure policy.
+
+I did not search the health informatics venues exhaustively. Check JAMIA and IEEE JBHI
+before writing the word ``first'' anywhere.
+
+\subsection{Construction}
+
+Add the holder's long-term secret scalar $sk_H$ to each schema in Table III as a
+permanently hidden signed attribute. Register an audit committee public key $pk_{audit}$ on
+the ledger, using the same $t$-of-$n$ structure that Section V-F already establishes for
+issuance. That reuse means the addition brings no new trust assumption with it, which is
+the reason this idea belongs in this paper and not in a generic one.
+
+A normal presentation, $bg = 0$, is exactly Equation (8). Nothing is added and nothing
+changes.
+
+A break-glass presentation, $bg = 1$, carries three objects. The first is the ordinary
+selective-disclosure proof of Equation (8). The second is $C = \mathrm{VEnc}(pk_{audit},
+m_{DID}; r)$, a verifiable encryption of the hidden DID attribute under the committee's
+threshold key. The third is a proof that the plaintext inside $C$ is the same $m_{DID}$
+that the first proof already vouches for, using a Pedersen commitment shared between the
+two relations.
+
+That third step is the composition pattern the paper already introduced in Section V-H for
+range predicates. There is no new machinery here, only a second use of a hinge that is
+already in the design. Verifiable encryption of \bbs{} signed messages is implemented in the
+\code{docknetwork/crypto} library, so this is buildable rather than hypothetical.
+
+The verifier grants elevated access when all three objects check out against the
+ledger-registered $pk_{audit}$. It learns no identity. It learns that an openable escrow
+exists, which is what the audit control requires and all that it requires. Afterwards, a
+quorum of $t$ committee members can decrypt $C$ for one flagged presentation. Opening is
+per event.
+
+\subsection{The rate limit}
+
+This is the part that makes it a contribution rather than a memo. Layer rate-limiting
+nullifiers onto the break-glass path only.
+
+Within an epoch $e$, the holder's secret defines a degree-$k$ polynomial whose constant
+term is that secret:
+\[
+f(x) = sk_H + a_1x + a_2x^2 + \cdots + a_kx^k, \qquad a_i = H(sk_H \parallel e \parallel i).
+\]
+Each break-glass invocation $j$ publishes the share $(x_j, y_j)$ with $x_j =
+H(\text{nonce}_{\text{verifier}})$ and $y_j = f(x_j)$, together with a proof that $f$ was
+derived from the same $sk_H$ bound into the credential.
+
+At $k$ invocations or fewer in an epoch, the published shares are information-theoretically
+independent of $sk_H$ and nothing leaks. At $k+1$, anyone can interpolate and recover
+$sk_H$, and the holder is deanonymised automatically. No committee acts, no authority is
+involved, no administrator has to notice. The abuse is the deanonymisation.
+
+Why this lands specifically in healthcare: break-glass abuse in practice is very rarely one
+dramatic breach. It is high-frequency snooping, where staff repeatedly override to read
+records belonging to celebrities, coworkers or family. A limit of $k = 5$ per 24-hour epoch
+is generous clinically, since genuine emergencies per clinician are rare, and it is fatal
+to the snooping pattern. Unlike every deployed break-glass control I am aware of, it is
+also not a policy setting that an administrator can be talked into disabling. It is
+arithmetic.
+
+\subsection{Properties worth stating}
+
+These should go in as numbered propositions with proof sketches. Stating them is what makes
+the section load-bearing rather than another paragraph.
+
+\begin{enumerate}[leftmargin=2.1em,itemsep=0.35em]
+\item[P1.] Normal-path privacy. For $bg = 0$, the joint view of any coalition of verifiers
+\emph{and the entire audit committee} is computationally independent of holder identity.
+This follows from Section V-D unchanged, because $C$ simply does not exist. It is the
+headline result.
+
+\item[P2.] Emergency attributability. For $bg = 1$, any quorum of $t$ recovers $m_{DID}$,
+and soundness of the linking proof guarantees it is the DID the issuer actually signed
+rather than a value the holder picked.
+
+\item[P3.] Authority-free abuse detection. Anyone who observes $k+1$ break-glass
+presentations from one holder in one epoch recovers $sk_H$ with no committee involvement.
+
+\item[P4.] Opening non-transitivity. Opening one break-glass event reveals nothing about
+that holder's other presentations, normal or emergency. This is the non-obvious one, and it
+is what separates the scheme from simply deanonymising people.
+\end{enumerate}
+
+\subsection{Mapping to regulation}
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.26\textwidth}L{0.22\textwidth}L{0.10\textwidth}L{0.32\textwidth}@{}}
+\toprule
+Requirement & Citation & Status & Satisfied by \\
+\midrule
+Emergency access procedure & 45 CFR 164.312(a)(2)(ii) & Required &
+The $bg=1$ path grants elevated access with no identity disclosed in advance \\
+\addlinespace
+Audit controls & 45 CFR 164.312(b) & Required &
+$C$ plus the linking proof form a binding, non-repudiable audit record \\
+\addlinespace
+Minimum necessary & HIPAA 164.502(b) & Required &
+The normal path discloses only $D$; the escrow is inert unless opened \\
+\addlinespace
+Data minimisation & GDPR Art.\ 5(1)(c) & n/a & P1 \\
+\addlinespace
+Accountability & GDPR Art.\ 5(2) & n/a & Threshold-gated, per-event opening \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This answers the paper's own open challenge in Section VIII, where regulatory
+demonstrability is listed as ``a largely unaddressed problem in the surveyed literature''.
+That sentence should stop being a survey observation and start being a result.
+
+\subsection{Measuring it}
+
+Here is where the abandoned prototype earns its keep. The circom circuit already contains
+an ancestor of this idea:
+
+\begin{Verbatim}[fontsize=\small,xleftmargin=1.2em,frame=leftline,framesep=8pt]
+emergencyAuditTag <== emergencyMode * Poseidon(providerSecret, contextHash);
+\end{Verbatim}
+
+Zero in normal mode, a tag in emergency mode. The instinct was right. Be explicit in the
+paper about why the obvious version is not enough, because that honesty is itself worth a
+paragraph: the tag is a deterministic hash, so the board cannot recover the DID from it
+without a dictionary attack, and it is linkable across any two sessions that share a
+\code{contextHash}. Verifiable encryption with threshold opening is the correct upgrade.
+Showing the natural construction and then showing why it fails is the kind of paragraph
+reviewers reward.
+
+Meanwhile \code{benchmarks.csv} holds a real measured Groth16-over-Poseidon baseline:
+89.4~ms mean proof generation, 12.5~ms verification, 103.4~ms end to end, p95 at 113.1~ms,
+over 100 iterations on an i5-1135G7. That is a legitimate reference point for the cost of
+the linking circuit, and it is the only honest number in the whole directory.
+
+The result to aim at is this. Normal presentations pay no overhead at all and are
+byte-identical to Section V-D. Only $bg = 1$ presentations pay the escrow cost, which is
+$\Delta$~ms on commodity hardware. Privacy is not traded away in the common case, and
+accountability is bought only where regulation asks for it. Add a sweep over $k$ and epoch
+length to identify the clinically usable region, reusing the design already written in
+\code{simulation.py} for $\varepsilon_{opt}(\alpha, \rho)$.
+
+\subsection{Where it is weak}
+
+Put these in the paper before a reviewer puts them in the report.
+
+Verifiable encryption is not free. Camenisch-Shoup is Paillier-based and heavy. Measure it
+rather than assuming it. If $\Delta$ turns out to be 400~ms, that is still a perfectly good
+result for an emergency path, but it has to be reported and not buried.
+
+Epoch boundaries leak coarse timing, in that an observer learns somebody in the population
+invoked break-glass during epoch $e$. Population size mitigates this, which is the same
+argument the paper already makes for status list unlinkability in Section VII.
+
+A verifier colluding with the committee can deanonymise break-glass events it witnessed.
+State this as intentional, because those are precisely the events regulation says must be
+attributable. P1 guarantees that normal traffic survives even that collusion.
+
+Each schema in Table III grows by one hidden attribute. Cheap, but say so.
+
+Finally, $k$ is a policy parameter, and setting it wrong locks out a legitimate clinician
+during a real emergency. Name this explicitly. The gap analysis in
+\code{compass\_artifact} already flagged ``no false provider lockout'' as the guarantee
+that matters in this domain. Propose committee-issued top-up shares as the escape hatch.
+
+\section{What to cut}
+
+Section V-H, on range predicates, compressed to three sentences or moved into future work.
+It is the weakest of the three extensions. The composition pattern is known, the citation
+is a blog post rather than the LegoSNARK paper, and no property is proved about it.
+Break-glass replaces it and reuses its composition trick anyway, so the idea survives even
+though the subsection does not.
+
+\section{Recommendation}
+
+Restructure around two contributions instead of five. The first is the one you already
+have: \bbs{} over zk-SNARK circuits, argued on computational grounds. The second is the
+break-glass construction, which is the first design I can find that satisfies HIPAA's
+Required emergency-access and audit-control specifications without giving up unlinkability
+on the normal path, and where abuse is deterred by arithmetic rather than by policy. A
+possible title is \emph{Selective Disclosure with Accountable Emergency Access for
+Consortium Healthcare Networks}.
+
+Confidence on the pieces varies and is worth being explicit about. That the gap is real and
+specific to healthcare, high. That nobody has published it, moderate to high, pending the
+health informatics check. That adding this as a fourth one-paragraph subsection would be
+worse than not adding it, high.
+
+Fix the [23] and [24] swap first. It takes twenty seconds and it is currently the most
+concretely provable error in the document.
+
+\section*{References used in these notes}
+
+\begin{enumerate}[leftmargin=1.9em,itemsep=0.25em,label={[\arabic*]}]
+\item N. Desmoulins, A. Dumanois, S. Kane, J. Traor\'e, ``Making BBS Anonymous Credentials
+eIDAS 2.0 Compliant.'' IACR ePrint 2025/619. \url{https://eprint.iacr.org/2025/619}
+\item ``PAPR: Publicly Auditable Privacy Revocation for Anonymous Credentials.''
+IACR ePrint 2023/137. \url{https://eprint.iacr.org/2023/137}
+\item ``Threshold \bbs{} Signatures for Distributed Anonymous Credential Issuance.''
+IACR ePrint 2023/602. \url{https://eprint.iacr.org/2023/602}
+\item ``Always by Your Side: Constructing Traceable Anonymous Credentials.''
+IACR ePrint 2025/126. \url{https://eprint.iacr.org/2025/126}
+\item Rate-Limiting Nullifier documentation, Privacy and Scaling Explorations.
+\url{https://rate-limiting-nullifier.github.io/rln-docs/}
+\item ``Did You Break the Glass Properly? A Policy Compliance Framework.'' SECRYPT 2025.
+\url{https://www.scitepress.org/Papers/2025/135270/135270.pdf}
+\item 45 CFR 164.312(a)(2)(ii), Emergency Access Procedure (Required). See also the Yale
+HIPAA break-glass procedure. \url{https://hipaa.yale.edu/security/break-glass-procedure-granting-emergency-access-critical-ephi-systems}
+\item M. Campanelli, D. Fiore, A. Querol, ``LegoSNARK: Modular Design and Composition of
+Succinct Zero-Knowledge Proofs.'' ACM CCS 2019.
+\item \code{docknetwork/crypto}, verifiable encryption of \bbs{} signed messages.
+\url{https://github.com/docknetwork/crypto}
+\item Data Integrity BBS Cryptosuites v1.0, W3C. \url{https://www.w3.org/TR/vc-di-bbs/}
+\end{enumerate}
+
+\end{document}

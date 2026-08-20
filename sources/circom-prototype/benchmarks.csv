@@ -1,0 +1,5 @@
+stage,iterations,mean_ms,median_ms,p95_ms,p99_ms,min_ms,max_ms,peak_rss_mb,target_ms,passes_target
+witness_generation,100,1.427,1.291,1.933,2.168,0.931,8.550,369.87,150.000,
+proof_generation,100,89.437,87.748,98.281,110.711,82.710,121.685,369.87,150.000,true
+proof_verification,100,12.542,12.448,14.786,15.315,10.466,16.522,369.87,150.000,
+end_to_end,100,103.406,101.662,113.100,124.903,95.912,137.390,369.87,150.000,

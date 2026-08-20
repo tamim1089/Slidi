@@ -1,0 +1,6 @@
+scenario,packet_loss_alpha,threat_index_rho,epsilon_opt_minutes
+stable_network_low_threat,0.00,0.00,60.0000
+poor_network_low_threat,1.00,0.00,120.0000
+stable_network_high_threat,0.00,1.00,5.0000
+poor_network_high_threat,1.00,1.00,10.0000
+balanced_midpoint,0.50,0.50,13.8462

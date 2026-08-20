@@ -1,0 +1,17 @@
+{
+  "contextHash": "123456789",
+  "emergencyMode": "1",
+  "revokedProviderIDs": [
+    "55555",
+    "10002",
+    "10003",
+    "10004",
+    "10005",
+    "10006",
+    "10007",
+    "10008"
+  ],
+  "secretNonce": "987654321",
+  "providerID": "55555",
+  "emergencySalt": "424242"
+}

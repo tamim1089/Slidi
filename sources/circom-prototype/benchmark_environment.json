@@ -1,0 +1,20 @@
+{
+  "iterations": 100,
+  "warmups": 5,
+  "target_ms": 150,
+  "node": "v20.20.2",
+  "platform": "linux",
+  "arch": "x64",
+  "cpus": [
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz"
+  ],
+  "total_memory_mb": 15675,
+  "note": "Timings use the SnarkJS library API with a preloaded WASM witness calculator; peak RSS is process-level maxRSS observed during the run."
+}

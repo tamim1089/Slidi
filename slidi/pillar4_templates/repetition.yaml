@@ -1,0 +1,54 @@
+# How templates repeat consecutively.
+#
+# A template is NOT one-shot. A build template may run several slides back to back when the
+# teaching is one evolving object, a construction advanced one step per slide, a figure that
+# gains one element per slide, a program built one function at a time. A punctuation template
+# stands alone and marks the boundary between runs.
+#
+# Learned by reading real decks slide by slide, twelve of them across MIT lectures, popular
+# conference talks, and figure-heavy tutorials. The evidence trail is in RULES.md.
+#
+# The assembler reads `kind` and `max_run` to cap a consecutive run, and `cadence.break_after`
+# to insert one rest slide before the next run starts.
+
+cadence:
+  comfortable_run: 4      # a run of one build template rarely exceeds this before a break
+  ceiling_run: 6          # the ceiling for most builds
+  long_build_max: 12      # only when ONE figure, timeline, or montage genuinely evolves each slide
+  text_dense_cap: 4       # the denser the per-slide text, the shorter the tolerable run
+  break_after_run_with: [04-meaning-first, 11-equation-callouts, 14-big-number, 15-data-table, 20-recap, 21-section]
+  rule: >
+    After a build run, spend exactly one low-density break slide that formalizes what the run
+    showed, the boxed formula, the finished table, the payoff number, the recap. Then start the
+    next run. Never place two punctuation slides in a row, and never let a text-dense build run
+    past four slides without a break.
+
+# kind: build (may repeat back to back) | punctuation (stands alone)
+templates:
+  01-title:                    {kind: punctuation, max_run: 1}
+  02-map:                      {kind: punctuation, max_run: 1, note: "re-shown spaced across the deck, never two in a row"}
+  03-analogy:                  {kind: punctuation, max_run: 1, note: "the metaphor lands once and stays live"}
+  04-meaning-first:            {kind: build, max_run: 2, trigger: "a definition that accretes one clause per slide"}
+  05-figure-left:              {kind: build, max_run: 4, trigger: "a sequence of related diagrams making one cumulative argument"}
+  06-figure-right:             {kind: build, max_run: 4, trigger: "same as figure-left, mirrored"}
+  07-figure-full:              {kind: build, max_run: 12, trigger: "one figure that adds one element per slide, read as motion, not repetition"}
+  08-compare:                  {kind: build, max_run: 3, trigger: "parallel variants across a couple of conditions"}
+  09-worked-step:              {kind: build, max_run: 5, trigger: "a construction advanced one line or one case per slide", note: "text builds cap near four"}
+  10-check-visible:            {kind: build, max_run: 3, trigger: "a verification shown across a couple of steps"}
+  11-equation-callouts:        {kind: punctuation, max_run: 1, note: "the hero equation shows once, the derivation is what repeats"}
+  12-derivation:               {kind: build, max_run: 7, trigger: "a multi-step derivation, one move per slide", note: "typical three to four"}
+  13-intuition-then-mechanism: {kind: punctuation, max_run: 1, note: "the pair is the unit"}
+  14-big-number:               {kind: punctuation, max_run: 1, note: "one number owns the slide, isolate it"}
+  15-data-table:               {kind: punctuation, max_run: 2}
+  16-code-trace:               {kind: build, max_run: 6, trigger: "a program built function by function, or one run walked frame by frame", note: "typical three to four"}
+  17-mistake-and-fix:          {kind: punctuation, max_run: 1}
+  18-caveat:                   {kind: punctuation, max_run: 1}
+  19-check-question:           {kind: build, max_run: 3, trigger: "the same question posed at escalating scale to pump intuition"}
+  20-recap:                    {kind: build, max_run: 7, trigger: "a running scorecard, one verdict added per slide", note: "otherwise a singleton"}
+  21-section:                  {kind: punctuation, max_run: 1}
+  22-quote:                    {kind: punctuation, max_run: 1}
+  23-define-term:              {kind: punctuation, max_run: 1}
+  24-shape-before-value:       {kind: punctuation, max_run: 1, note: "a break beat before the exact numbers"}
+  25-section-gain:             {kind: punctuation, max_run: 1}
+  26-closing:                  {kind: punctuation, max_run: 1}
+  27-timeline:                 {kind: build, max_run: 11, trigger: "a chronological walk, one milestone per slide"}

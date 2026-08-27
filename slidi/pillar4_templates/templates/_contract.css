@@ -1,0 +1,209 @@
+/* Pillar 4 layout contract.
+ *
+ * Every template file in this folder fills the classes defined here. Nothing
+ * else. A template that reaches for a class not in this file renders unstyled
+ * and the mistake is invisible in the source, so the rule is: if a slot needs a
+ * shape, the shape lives here first.
+ *
+ * The core half of this file (tokens, .slidev-layout, h1, p, table, .fig-row,
+ * .fig-note, .fig-full, .ann, .refs, .hl, pre) mirrors the project design bible,
+ * slidev-ultimate Part 13.1, so a filled template renders on its own for review.
+ * In a real build those base rules come from framework/styles/index.css and only
+ * the template-specific classes below the divider need to merge in. The values
+ * are kept identical on purpose. Do not fork them.
+ *
+ * Palette and type follow the bible: ink, one highlight, one hairline. Serif
+ * body to sit beside LaTeX and textbook figures, sans for headings, mono for
+ * code. Canvas is 980 by 552, one pixel to one projector point, so a 17px body
+ * is a 17pt body and reads from a metre back. The bottom 30px is reserved for
+ * the source strip and body content stops above it.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap');
+
+:root {
+  --ink:   #14161a;   /* body text */
+  --mute:  #5b6470;   /* captions, secondary, table headers, section numbers */
+  --rule:  #c8cdd4;   /* hairlines only, never text */
+  --hl:    #A81A1A;   /* the one highlight, key term only, AAA on white at 7.4:1 */
+  --paper: #ffffff;
+  --serif: "Source Serif 4", Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
+  --sans:  "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --mono:  "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+.slidev-layout {
+  font-family: var(--serif); color: var(--ink); background: var(--paper);
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  padding: 26px 42px 30px 42px;
+  font-size: 17px; line-height: 1.38; text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.slidev-layout h1 {
+  font-family: var(--sans); font-size: 24px; font-weight: 600;
+  line-height: 1.2; margin: 0 0 12px 0; max-width: 72ch;
+  border: 0 !important; flex: 0 0 auto;
+}
+.slidev-layout p  { flex: 0 0 auto; margin: 0 0 7px 0; max-width: 108ch; }
+.hl { color: var(--hl); font-weight: 600; }
+
+/* Tables read as a paper, not a spreadsheet: three rules, no fills, no zebra. */
+.slidev-layout table {
+  border-collapse: collapse; width: 100%; flex: 0 0 auto;
+  font-size: 14.5px; margin: 6px 0 8px 0; font-variant-numeric: tabular-nums;
+}
+.slidev-layout th {
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  text-transform: none; letter-spacing: 0; color: var(--mute); text-align: left;
+  padding: 0 14px 3px 0; border-bottom: 1px solid var(--ink);
+}
+.slidev-layout td { padding: 3px 14px 3px 0; border-bottom: 1px solid #eceef1; vertical-align: top; }
+.slidev-layout tr:last-child td { border-bottom: 1px solid var(--rule); }
+
+/* Figure with a note column. The figure yields, text never does. */
+.fig-row { display: flex; gap: 22px; align-items: flex-start; flex: 0 1 auto; min-height: 0; margin-bottom: 8px; }
+.fig-row figure { margin: 0; overflow: hidden; flex: 0 1 auto; max-width: 58%; }
+.fig-row img { max-height: 244px; max-width: 100%; height: auto; object-fit: contain; display: block; }
+.fig-row .fig-note { flex: 1 1 0; min-width: 230px; overflow: hidden; }
+.fig-note p { font-size: 16px; margin-bottom: 7px; }
+.fig-row.withtable img { max-height: 150px; }
+.fig-row.figright { flex-direction: row-reverse; }   /* text left, figure right */
+
+.fig-full { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.fig-full img { max-height: 380px; max-width: 94%; object-fit: contain; }
+
+/* Source strip, pinned to the bottom margin, in the running sans face. This is
+ * where every attribution goes, never a caption inside <figure>. */
+.refs { position: absolute; left: 42px; right: 42px; bottom: 9px;
+        font-family: var(--sans); font-size: 10px; line-height: 1.3; color: var(--mute); }
+.refs sup { font-size: 8.5px; padding-right: 2px; }
+
+/* Term callouts under an equation. The label sits by the symbol, not in prose. */
+.ann { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 4px 0 6px 0; width: 100%; flex: 0 0 auto; }
+.ann > div { font-size: 14px; line-height: 1.3; max-width: 32ch; }
+.ann b { font-family: var(--sans); font-size: 11.5px; font-weight: 600; color: var(--mute); display: block; }
+
+.slidev-layout pre { background: #fff; border: 0; border-left: 2px solid var(--ink);
+  border-radius: 0; padding: 5px 0 5px 13px; margin: 6px 0;
+  font-size: 13.5px; line-height: 1.42; overflow-x: hidden; flex: 0 0 auto; }
+
+* { text-shadow: none !important; }
+.slidev-layout, .slidev-layout * { box-shadow: none !important; }
+
+/* ======================================================================== *
+ * Template-specific classes. These extend the base contract above. Each is  *
+ * used by one or two templates and nothing else. Same tokens, same ink,     *
+ * same single highlight, so a deck built from these still reads as one hand. *
+ * ======================================================================== */
+
+/* Cover and closing (01, 26). White always. A reversed cover before white
+ * content slides is the clearest sign a deck came out of a machine. */
+.cover, .closing { justify-content: center; }
+.cover h1   { font-family: var(--serif); font-size: 34px; font-weight: 600; max-width: 24ch; margin-bottom: 10px; }
+.cover .spine { font-size: 19px; color: var(--ink); max-width: 46ch; margin-bottom: 22px; }
+.cover .by    { font-family: var(--sans); font-size: 15px; color: var(--mute); line-height: 1.5; }
+
+/* Section marker (21). Light, not reversed. A large muted number places the
+ * part, the headline is the section's claim, the line under it is the gain. */
+.section { justify-content: center; }
+.section .num { font-family: var(--sans); font-size: 96px; font-weight: 600; color: var(--rule); line-height: 0.9; margin-bottom: 6px; }
+.section h1   { font-size: 30px; max-width: 32ch; }
+.section .gain { font-size: 17px; color: var(--mute); max-width: 52ch; }
+
+/* Lede: one large plain sentence carrying meaning before machinery (04), and
+ * the familiar anchor of an analogy (03). */
+.lede { font-family: var(--serif); font-size: 23px; line-height: 1.34; max-width: 40ch; margin: 4px 0 14px 0; flex: 0 0 auto; }
+
+/* Analogy (03): the thing the reader already owns on the left, the arrow, the
+ * new thing it maps onto on the right. */
+.maps { display: flex; align-items: center; gap: 20px; flex: 0 1 auto; min-height: 0; margin: 4px 0 10px 0; }
+.maps .known, .maps .newthing { flex: 1 1 0; min-width: 0; }
+.maps .known h3, .maps .newthing h3 { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--mute); margin: 0 0 4px 0; }
+.maps .known p, .maps .newthing p { font-size: 17px; margin: 0; }
+.maps .arrow { font-family: var(--sans); font-size: 26px; color: var(--mute); flex: 0 0 auto; }
+.maps figure { margin: 0; overflow: hidden; flex: 0 1 auto; max-width: 46%; }
+.maps img { max-height: 210px; max-width: 100%; object-fit: contain; display: block; }
+
+/* Big number (14): one concrete, picturable number, then what it means. */
+.bignum { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.bignum .num { font-family: var(--sans); font-weight: 600; font-size: 84px; line-height: 0.95; letter-spacing: -0.01em; }
+.bignum .num .unit { font-size: 30px; color: var(--mute); font-weight: 400; margin-left: 8px; }
+.bignum .say { font-size: 19px; max-width: 56ch; margin-top: 14px; }
+
+/* Worked build (09) and brute-force style numbered steps. Real number badges. */
+ol.steps { list-style: none; counter-reset: s; margin: 4px 0; padding: 0; flex: 0 1 auto; overflow: hidden; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 9px 40px; font-size: 17px; max-width: 92ch; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0;
+  font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--paper);
+  background: var(--ink); width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; }
+
+/* Compare (08): two panels side by side, each labelled. For observation against
+ * interpretation, before against after, one figure against another. Equal width
+ * is correct here because the two are meant to be scanned against each other. */
+.compare { display: flex; gap: 26px; flex: 0 1 auto; min-height: 0; margin: 4px 0 8px 0; }
+.compare .col { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.compare .col h3 { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--mute); margin: 0 0 5px 0; }
+.compare figure { margin: 0 0 6px 0; overflow: hidden; }
+.compare img { max-height: 230px; max-width: 100%; object-fit: contain; display: block; }
+.compare p { font-size: 16px; }
+
+/* Check and checkpoint (10, 19). No fill, a left rule only. The question sits
+ * above its answer, and the answer is the next thing given, never withheld. */
+.check { border-left: 2px solid var(--ink); padding: 4px 0 4px 14px; margin: 6px 0; flex: 0 0 auto; }
+.cmd { font-family: var(--mono); font-size: 14px; margin: 0 0 4px 0; }   /* command or real output, wherever it sits */
+.check .expect { font-size: 16px; margin: 0; }
+.checkpoint { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; margin: 8px 0; flex: 0 0 auto; }
+.checkpoint .q { font-family: var(--sans); font-size: 18px; font-weight: 600; margin: 0 0 8px 0; }
+.checkpoint .a { font-size: 17px; margin: 0; }
+
+/* Recap (20): the keep-sentences of a stretch, one line each. */
+ul.recap { list-style: none; margin: 6px 0; padding: 0; flex: 0 1 auto; overflow: hidden; }
+ul.recap li { position: relative; padding: 0 0 8px 20px; font-size: 18px; max-width: 82ch; }
+ul.recap li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 2px; background: var(--ink); }
+
+/* Gain (25): what the reader can now do, stated as plain capability lines. */
+ul.gain { list-style: none; margin: 6px 0; padding: 0; flex: 0 1 auto; }
+ul.gain li { position: relative; padding: 0 0 9px 26px; font-size: 18px; max-width: 78ch; }
+ul.gain li::before { content: "\2713"; position: absolute; left: 0; top: 0; font-family: var(--sans); color: var(--mute); font-size: 15px; }
+
+/* Quote (22): a passage from a source, cited under it, with an optional cover. */
+.quote-row { display: flex; gap: 24px; align-items: flex-start; flex: 0 1 auto; min-height: 0; }
+.quote-block { font-family: var(--serif); font-size: 22px; line-height: 1.36; max-width: 44ch; flex: 1 1 0; }
+.quote-block .src-say { font-size: 17px; color: var(--ink); margin-top: 10px; }
+.quote-cover { flex: 0 0 auto; margin: 0; }
+.quote-cover img { max-height: 240px; max-width: 150px; object-fit: contain; display: block; }
+
+/* Term definition (23): the term, its plain name, and the smallest example. */
+.termdef { flex: 0 0 auto; margin: 8px 0; }
+.termdef .term { font-family: var(--mono); font-size: 22px; font-weight: 400; }
+.termdef .plain { font-size: 19px; margin: 4px 0 2px 0; }
+.termdef .plain .name { color: var(--mute); font-family: var(--sans); font-size: 12px; }
+.termdef .eg { font-size: 16px; color: var(--ink); margin-top: 8px; max-width: 70ch; }
+
+/* Mistake and fix (17): the wrong turn, marked, then the correction under it. */
+.mistake { flex: 0 0 auto; margin: 6px 0; }
+.mistake .wrong { font-size: 18px; margin: 0 0 4px 0; }
+.mistake .wrong .bad { color: var(--hl); text-decoration: line-through; text-decoration-thickness: 1px; }
+.mistake .why { font-size: 16px; color: var(--mute); margin: 0 0 12px 0; }
+.mistake .fix { font-size: 18px; margin: 0; border-left: 2px solid var(--ink); padding-left: 13px; }
+
+/* Timeline (27): history as a chain of cause and effect, cause then effect. */
+ul.timeline { list-style: none; margin: 6px 0; padding: 0; flex: 0 1 auto; overflow: hidden; }
+ul.timeline li { position: relative; padding: 0 0 11px 92px; font-size: 16.5px; max-width: 90ch; min-height: 20px; }
+ul.timeline li .when { position: absolute; left: 0; top: 0; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--mute); }
+ul.timeline li .cause { }
+ul.timeline li .then { color: var(--mute); }
+
+/* Map (02): the placement prose, and a plain from-to-to narrowing beneath it. */
+.map-prose { font-size: 19px; line-height: 1.36; max-width: 60ch; margin: 4px 0 12px 0; flex: 0 0 auto; }
+.narrow { display: flex; align-items: center; gap: 12px; font-family: var(--sans); font-size: 15px; color: var(--mute); flex: 0 0 auto; flex-wrap: wrap; }
+.narrow .step { color: var(--ink); }
+.narrow .here { color: var(--hl); font-weight: 600; }
+.narrow .sep { color: var(--rule); }
+
+/* Shape before value (24): a sketch of the qualitative shape, then the number
+ * it settles to. Reuses fig-row for the sketch, adds the value line. */
+.value { font-size: 19px; margin-top: 8px; flex: 0 0 auto; }
+.value .num { font-family: var(--sans); font-weight: 600; }

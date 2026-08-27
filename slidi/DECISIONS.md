@@ -5,16 +5,15 @@ that day, not answered from memory.
 
 ## 1. The models, writer and judge
 
-The manuscript writer is **Claude Sonnet 5** (`claude-sonnet-5`). It writes content and
-the system checks it, so it does not need to be the strongest model, but the manuscript
-is the brain and a better first draft means fewer rewrite loops.
+Both roles run on **Claude Sonnet 5** (`claude-sonnet-5`). Sonnet is strong enough to write
+the manuscript and to answer the judge questions, so we collapse to one model.
 
-The judge is **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`). Each of the 44 judge
-principles is one narrow yes-or-no over one field, so a small cheap model is the right
-tool. This is the whole thesis in one line. The system asks the small model a question
-it can barely get wrong, instead of trusting a large model to design.
+The judge role still poses each of the 42 judge principles as one narrow yes-or-no over one
+field, so the system owns the design and the model only answers. The one thing a single
+model gives up is the cheaper judge calls a small model would allow at high volume, and a
+smaller model can take the judge role later if that volume ever bites.
 
-Both run on Bedrock, which keeps this on your AWS stack and keeps the judge calls cheap.
+Runs on Bedrock, which keeps this on your AWS stack.
 
 ## 2. The vision model for figures
 

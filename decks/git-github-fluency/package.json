@@ -1,3 +1,0 @@
-{ "name":"git-github-fluency","private":true,"type":"module",
-  "scripts":{"dev":"slidev --open","export":"slidev export --format pdf"},
-  "dependencies":{"@slidev/cli":"^52.0.0","@slidev/theme-default":"latest","katex":"^0.16.0"} }

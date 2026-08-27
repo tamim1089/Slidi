@@ -1,0 +1,109 @@
+# The source manifest, maxed out.
+#
+# Two rights, kept separate (see slidi/DECISIONS.md section 4):
+#   ingest: true    download and index for internal search and reference
+#   reuse:  true     figures may be embedded in a published deck (license permits it)
+#   reuse:  false    internal reference only, the system draws an original instead
+#
+# The fetcher reads this file, records every item in ledger/downloads.jsonl with its url,
+# size, sha-256, and license, and never embeds a reuse:false figure in an output deck.
+
+repositories:
+  # --- Open-access papers, figures reusable when the item's own license allows ---
+  - id: arxiv
+    kind: papers
+    url: https://arxiv.org
+    harvest: "OAI-PMH + per-paper source tarballs; read each paper's license field"
+    ingest: true
+    reuse: per_item          # arXiv default license does NOT grant reuse; only CC BY / BY-SA / BY-NC / CC0 items are reuse:true
+    domains: [cs, math, physics, q-bio, q-fin, stat, eess]
+  - id: pmc-oa
+    kind: papers
+    url: https://www.ncbi.nlm.nih.gov/pmc/tools/openftlist/
+    harvest: "PMC Open Access Subset (bulk FTP)"
+    ingest: true
+    reuse: per_item          # CC BY / BY-NC in the OA subset are reuse:true
+  - id: biorxiv
+    kind: papers
+    url: https://www.biorxiv.org
+    ingest: true
+    reuse: per_item
+  - id: doaj
+    kind: papers
+    url: https://doaj.org
+    harvest: "Directory of Open Access Journals, all CC-licensed"
+    ingest: true
+    reuse: per_item
+  - id: openreview
+    kind: papers
+    url: https://openreview.net
+    ingest: true
+    reuse: per_item
+  - id: plos
+    kind: papers
+    url: https://plos.org
+    harvest: "all articles CC BY"
+    ingest: true
+    reuse: true
+
+  # --- Open textbooks and courseware, strong figures, clear licenses ---
+  - id: openstax
+    kind: books
+    url: https://openstax.org
+    license: CC BY 4.0
+    ingest: true
+    reuse: true
+  - id: libretexts
+    kind: books
+    url: https://libretexts.org
+    ingest: true
+    reuse: per_item          # mostly CC BY / BY-SA / BY-NC
+  - id: open-textbook-library
+    kind: books
+    url: https://open.umn.edu/opentextbooks
+    ingest: true
+    reuse: per_item
+  - id: mit-ocw
+    kind: courseware
+    url: https://ocw.mit.edu
+    license: CC BY-NC-SA 4.0
+    ingest: true
+    reuse: true
+  - id: oer-commons
+    kind: courseware
+    url: https://oercommons.org
+    ingest: true
+    reuse: per_item
+
+  # --- Public-domain books, everything reusable ---
+  - id: gutenberg
+    kind: books
+    url: https://www.gutenberg.org
+    license: public-domain
+    ingest: true
+    reuse: true
+  - id: archive-org
+    kind: books
+    url: https://archive.org
+    ingest: true
+    reuse: per_item          # mixed, read each item
+  - id: wikimedia-commons
+    kind: figures
+    url: https://commons.wikimedia.org
+    ingest: true
+    reuse: per_item          # each file carries its own free license
+
+  # --- Reference-only, learn from but never embed ---
+  - id: publisher-textbooks
+    kind: books
+    url: local:sources/papers
+    note: "the copyrighted textbooks already downloaded; index for reference, draw originals"
+    ingest: true
+    reuse: false
+
+# Domains to bias the harvest toward, from the decks we expect to build.
+priority_domains:
+  - cryptography and zero-knowledge proofs
+  - version control and software engineering
+  - nonlinear waves and physics
+  - machine learning and systems

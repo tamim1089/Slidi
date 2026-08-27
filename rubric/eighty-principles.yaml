@@ -1,0 +1,104 @@
+# The eighty teaching principles, as machine checks.
+#
+# Source: /home/hex/University/Spring26/ResearchPhy/study/writing-approach.md
+# These are the standard a manuscript and a deck must pass before Slidi renders them.
+#
+# Each principle carries a check type:
+#   deterministic  a rule code can run over the text (word bans, structure counts,
+#                  map lookups). The runnable subset lives in slidi/gate/prose_checker.py.
+#   structural     a rule can run over the manuscript graph or the deck graph
+#                  (ordering, one-idea-per-slide, figure at point of need, required fields).
+#   judge          needs an LLM judge or a human. The system poses the question; a weak
+#                  model answers a narrow yes/no, so the judgment stays cheap and owned
+#                  by the system, not left to the writer.
+#
+# scope: prose | slide | manuscript | deck | figure
+# A manuscript that fails any deterministic or structural check is sent back, not rendered.
+
+principles:
+  - {id: 1,  name: begin-from-what-reader-owns,      scope: manuscript, check: judge,         rule: "Each idea's first mention ties to something the reader already knows before any new symbol."}
+  - {id: 2,  name: concrete-before-symbolic,         scope: manuscript, check: structural,    rule: "Every quantity appears as a concrete picture before its symbol is used."}
+  - {id: 3,  name: fixed-teaching-order,             scope: manuscript, check: structural,    rule: "Each idea runs analogy, plain description, worked example, picture, formal expression, in that order."}
+  - {id: 4,  name: meaning-before-machinery,         scope: manuscript, check: structural,    rule: "No symbol is introduced before its meaning is stated in words."}
+  - {id: 5,  name: name-parts-in-plain-language,     scope: slide,      check: judge,         rule: "Each term of an equation has a plain-language name set beside it."}
+  - {id: 6,  name: summarize-whole-before-parts,     scope: manuscript, check: structural,    rule: "After a term-by-term build, one plain sentence restates the whole before detail resumes."}
+  - {id: 7,  name: show-result-being-built,          scope: slide,      check: judge,         rule: "Results are worked in front of the reader, not asserted and taken on faith."}
+  - {id: 8,  name: derivations-complete,             scope: manuscript, check: deterministic, rule: "No step waved away. Ban 'it can be shown', 'clearly', 'obviously', 'trivially', 'left to the reader'."}
+  - {id: 9,  name: hard-truths-emerge-from-work,     scope: manuscript, check: judge,         rule: "Key facts fall out of a calculation just watched, not announced to be memorized."}
+  - {id: 10, name: topic-placed-in-world-first,      scope: deck,       check: structural,    rule: "The deck opens with a map that places the topic before any specific content."}
+  - {id: 11, name: narrow-gradually,                 scope: manuscript, check: structural,    rule: "The narrowing from general to specific takes small motivated steps, no jump."}
+  - {id: 12, name: human-voice,                      scope: prose,      check: judge,         rule: "Reads like a person thinking clearly, not a system imitating one."}
+  - {id: 13, name: ban-hollow-devices,              scope: prose,      check: deterministic, rule: "No em dashes, no semicolons, no filler words. Lists in prose_checker.py."}
+  - {id: 14, name: never-announce-explanation,       scope: prose,      check: deterministic, rule: "No 'let us now explore', 'in this section we will discuss', and the like."}
+  - {id: 15, name: cut-performative-framing,         scope: prose,      check: judge,         rule: "No grand openers, importance claims, or self-congratulating transitions."}
+  - {id: 16, name: short-plain-words,                scope: prose,      check: deterministic, rule: "Warn where a long word replaces a short one that is not the real name."}
+  - {id: 17, name: sentences-load-bearing,           scope: prose,      check: judge,         rule: "Every sentence adds a fact, builds an intuition, or connects two ideas."}
+  - {id: 18, name: writer-honestly-present,          scope: manuscript, check: judge,         rule: "A real person is present behind the words."}
+  - {id: 19, name: admit-surprise-and-confusion,     scope: manuscript, check: judge,         rule: "Unexpected results and first confusions are told, not hidden."}
+  - {id: 20, name: state-caveats-plainly,            scope: slide,      check: judge,         rule: "A weakening assumption or limit is flagged directly, not buried."}
+  - {id: 21, name: never-oversell,                   scope: slide,      check: deterministic, rule: "Warn on 'revolutionary', 'groundbreaking', 'breakthrough', 'game-changer'. Claims at evidence strength."}
+  - {id: 22, name: history-as-cause-and-effect,      scope: manuscript, check: judge,         rule: "History is a chain of cause and effect, not a list of names and dates."}
+  - {id: 23, name: history-load-bearing,             scope: manuscript, check: judge,         rule: "History is kept only where it explains a present result."}
+  - {id: 24, name: teach-hardest-twice,              scope: manuscript, check: structural,    rule: "Each idea tagged hard carries both an intuition pass and a mechanism pass."}
+  - {id: 25, name: anchor-intuition-in-feeling,      scope: manuscript, check: judge,         rule: "The intuitive version is given a chance to land before the rigorous one."}
+  - {id: 26, name: back-intuition-with-mechanism,    scope: manuscript, check: structural,    rule: "An intuition pass is followed by the genuine mechanism, never left as a hand wave."}
+  - {id: 27, name: real-artifacts-only,              scope: figure,     check: deterministic, rule: "Every figure resolves to a real source in the ledger. No invented diagrams."}
+  - {id: 28, name: figure-where-it-does-work,        scope: slide,      check: structural,    rule: "A figure sits on the slide whose claim it supports, named at the point of need."}
+  - {id: 29, name: cite-where-reader-stands,         scope: slide,      check: deterministic, rule: "Every slide carrying a sourced figure or claim has an attribution field."}
+  - {id: 30, name: sourcing-effortless,              scope: figure,     check: deterministic, rule: "Every source has a reachable link recorded."}
+  - {id: 31, name: define-term-at-first-use,         scope: manuscript, check: structural,    rule: "No technical term used in prose before its first-use plain definition."}
+  - {id: 32, name: repeat-core-ideas,                scope: manuscript, check: judge,         rule: "Central facts are restated where needed, not assumed remembered."}
+  - {id: 33, name: dependency-order,                 scope: manuscript, check: structural,    rule: "Nothing is used before it is established, and everything established is later used."}
+  - {id: 34, name: connect-section-to-whole,         scope: manuscript, check: structural,    rule: "Each section states its link to what came before and to the goal."}
+  - {id: 35, name: consistent-voice-and-notation,    scope: manuscript, check: deterministic, rule: "The symbol-to-meaning map has no collisions. Tone does not shift."}
+  - {id: 36, name: honesty-over-polish,              scope: prose,      check: judge,         rule: "Where a smoother sentence would misstate the truth, the truth is kept."}
+  - {id: 37, name: write-for-reader-capability,      scope: manuscript, check: judge,         rule: "Every choice measured by whether it leaves the reader able to rebuild the idea."}
+  - {id: 38, name: respect-intelligence-and-time,    scope: prose,      check: judge,         rule: "Explains fully without talking down, and does not pad or flatter."}
+  - {id: 39, name: transfer-ability-not-information,  scope: deck,       check: judge,         rule: "The reader finishes holding the means to reach the answer, not just the answer."}
+  - {id: 40, name: judge-by-reader-can-do-it,        scope: deck,       check: judge,         rule: "The test: could the reader rebuild the idea without the deck in front of them."}
+  - {id: 41, name: vary-sentence-length,             scope: prose,      check: deterministic, rule: "Sentence length varies. Warn on a long run with no short sentence for relief."}
+  - {id: 42, name: rest-after-a-climb,               scope: manuscript, check: structural,    rule: "A dense derivation is followed by a plain restatement of what it showed."}
+  - {id: 43, name: numbers-concrete-before-abstract,  scope: manuscript, check: judge,         rule: "A specific value is given as a picturable number before it becomes a general threshold."}
+  - {id: 44, name: worked-examples-real-values,      scope: manuscript, check: structural,    rule: "Each general rule is walked once through a specific case with real values."}
+  - {id: 45, name: checks-visible,                   scope: manuscript, check: structural,    rule: "Verification steps are shown as teaching, not hidden in code."}
+  - {id: 46, name: mistakes-into-lessons,            scope: manuscript, check: judge,         rule: "A wrong turn and its fix are told, not smoothed away."}
+  - {id: 47, name: separate-observation-from-conclusion, scope: manuscript, check: judge,      rule: "The raw result is kept distinct from the interpretation placed on it."}
+  - {id: 48, name: active-and-direct,                scope: prose,      check: deterministic, rule: "Warn on heavy passive constructions."}
+  - {id: 49, name: no-vague-quantifiers,             scope: prose,      check: deterministic, rule: "Replace several, fairly, somewhat, various with the real amount."}
+  - {id: 50, name: transitions-carry-logic,          scope: prose,      check: deterministic, rule: "No empty connectors: moreover, furthermore, additionally, in addition."}
+  - {id: 51, name: keep-goal-in-view,                scope: deck,       check: structural,    rule: "The goal is restated periodically through the long middle."}
+  - {id: 52, name: essential-vs-incidental,          scope: manuscript, check: judge,         rule: "Load-bearing facts are marked apart from context the reader may let go."}
+  - {id: 53, name: explain-notation-choices,         scope: manuscript, check: judge,         rule: "Where a symbol or convention is chosen, the reason is given briefly."}
+  - {id: 54, name: difficulty-rises-gradually,       scope: manuscript, check: structural,    rule: "A difficulty tag per idea rises overall, no early cliff."}
+  - {id: 55, name: ground-abstraction-in-picture,    scope: manuscript, check: judge,         rule: "A mathematical passage keeps returning to what the math means physically."}
+  - {id: 56, name: reader-as-future-colleague,       scope: prose,      check: judge,         rule: "The tone is one person explaining honest work to another, not an authority delivering verdicts."}
+  - {id: 57, name: emotional-honesty,                scope: manuscript, check: judge,         rule: "Hard and satisfying parts are allowed, without drama crowding out substance."}
+  - {id: 58, name: sections-end-with-gain,           scope: manuscript, check: structural,    rule: "Each section closes by naming what the reader now knows that they did not before."}
+  - {id: 59, name: designed-to-be-reread,            scope: deck,       check: judge,         rule: "Consistent notation, per-slide sources, and plain restatements make any part findable later."}
+  - {id: 60, name: one-new-idea-at-a-time,           scope: slide,      check: structural,    rule: "No slide introduces more than one new idea. New-term count per slide is at most one."}
+  - {id: 61, name: motivate-tool-before-use,         scope: manuscript, check: structural,    rule: "A method is preceded by the problem that makes it necessary."}
+  - {id: 62, name: smallest-example,                 scope: manuscript, check: judge,         rule: "The simplest case that keeps the essential feature is chosen, not the most general."}
+  - {id: 63, name: units-and-scales-concrete,        scope: manuscript, check: judge,         rule: "Speeds, depths, widths are discussed with real numbers and ranges."}
+  - {id: 64, name: shape-before-exact-value,         scope: manuscript, check: judge,         rule: "The qualitative shape of a result is described before the precise numbers."}
+  - {id: 65, name: effect-vs-artifact,               scope: manuscript, check: judge,         rule: "Real physics is separated openly from an artifact of the method."}
+  - {id: 66, name: show-reasoning-that-failed,       scope: manuscript, check: judge,         rule: "A first explanation that did not hold is shown being replaced, not hidden."}
+  - {id: 67, name: claims-beside-evidence,           scope: slide,      check: structural,    rule: "A claim and the figure or number that shows it share the slide."}
+  - {id: 68, name: no-rhetorical-filler-questions,   scope: prose,      check: deterministic, rule: "A question appears only when its answer is the next thing given."}
+  - {id: 69, name: show-relationship-then-name,      scope: manuscript, check: judge,         rule: "The behavior is shown first, then the name attaches to what was seen."}
+  - {id: 70, name: keep-reader-oriented,             scope: manuscript, check: judge,         rule: "Where things start, which way they move, and where they sit are kept clear."}
+  - {id: 71, name: consistent-names,                 scope: manuscript, check: deterministic, rule: "The same quantity keeps one name. The alias map has no synonyms swapped for variety."}
+  - {id: 72, name: abstract-map-earns-length,        scope: deck,       check: judge,         rule: "The survey stops the moment it would become a catalogue."}
+  - {id: 73, name: explanation-over-citation,        scope: manuscript, check: judge,         rule: "The idea is explained, with the citation a door to go deeper, not a substitute."}
+  - {id: 74, name: structure-visible,                scope: deck,       check: structural,    rule: "Clear sections and honest headings make the shape of the whole visible."}
+  - {id: 75, name: summary-sentence-to-keep,         scope: manuscript, check: structural,    rule: "Each idea carries one plain sentence a reader could repeat from memory."}
+  - {id: 76, name: do-not-hide-labor,                scope: manuscript, check: judge,         rule: "The ordinary labor of compiling, running, plotting, checking is shown, not hidden."}
+  - {id: 77, name: let-theory-pay-off,               scope: manuscript, check: judge,         rule: "When an earlier fact finally explains a later result, the payoff is allowed to land."}
+  - {id: 78, name: ending-faithful-not-triumphant,   scope: deck,       check: judge,         rule: "The close states what was achieved and what still limits it, with no victory lap."}
+  - {id: 79, name: parts-survive-alone,              scope: deck,       check: judge,         rule: "Each section makes sense read on its own, restating what it needs from earlier."}
+  - {id: 80, name: single-standard,                  scope: deck,       check: judge,         rule: "Every line kept or cut by one aim: the reader can arrive at the answer alone."}
+
+# Counts, so the gate can report coverage.
+totals:
+  deterministic: 14   # 8,13,14,16,21,27,29,30,35,41,48,49,50,68,71  (prose + figure + notation)
+  structural:    22   # ordering, one-idea-per-slide, figure placement, required fields
+  judge:         44   # posed to a narrow LLM judge or a human

@@ -1,4 +1,0 @@
-{ "name":"slidi-demo","private":true,"type":"module",
-  "scripts":{"dev":"slidev --open","export":"slidev export --format pdf --timeout 120000"},
-  "dependencies":{"@slidev/cli":"^52.0.0","@slidev/theme-default":"latest","katex":"^0.16.0"},
-  "devDependencies":{"playwright-chromium":"^1.40.0"} }

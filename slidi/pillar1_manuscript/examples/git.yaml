@@ -1,0 +1,59 @@
+subject: "Git and GitHub fluency"
+audience: "can use a computer and edit files, has never used version control"
+spine: "Every git command adds a node to a graph or moves a pointer."
+map: >
+  Version control is how a team edits the same files without overwriting each other.
+  Git is one version control tool. This deck is the model underneath its commands.
+sources:
+  - {id: progit, title: "Pro Git, 2nd ed.", authors: "Chacon and Straub", license: "CC BY-NC-SA 3.0", url: "https://git-scm.com/book"}
+
+ideas:
+  - id: snapshots
+    difficulty: 1
+    new_terms: [snapshot, commit]
+    analogy: "A row of photographs of your whole project, one photograph per save."
+    plain: "A commit is one photograph of every file at that moment, with a note that points at the commit taken before it."
+    worked_example:
+      body: "Save three files and commit. Change one file and commit again. The second commit reuses the two files that did not change and stores only the file that did."
+      check: "Run git cat-file -p on the second commit and read the pointer line and the reused file hashes."
+    figure:
+      need: "a diagram of commits as snapshots over time"
+      supports_claim: "a commit is a snapshot, not a stored difference"
+      source_hint: progit
+    formal: "a commit is a snapshot plus a pointer to the commit before it, with an author and a message"
+    keep_sentence: "A commit is a snapshot with a pointer to the one before it."
+    gain: "The reader can now say what a commit physically is."
+    narration: "Do not define version control yet. Ask who has saved a file named report final v3. That instinct is the whole idea, and git does it properly."
+
+  - id: history
+    difficulty: 1
+    depends_on: [snapshots]
+    new_terms: [history]
+    analogy: "A chain, where each link holds the one before it."
+    plain: "Follow the pointer from a commit to the one before it, over and over, and you walk the whole record backward."
+    worked_example:
+      body: "Run git log and read the commits from newest to oldest. Each line is one snapshot, and the order is the chain of pointers."
+    figure:
+      need: "commits linked in a chain by their pointers"
+      supports_claim: "the record is a chain of commits, each pointing at the one before"
+      source_hint: progit
+    formal: "the history is the sequence reached by following each commit pointer to its predecessor"
+    keep_sentence: "History is the chain you get by following the pointers backward."
+    gain: "The reader can now say why git history is a chain and not a flat list."
+
+  - id: branches
+    difficulty: 2
+    depends_on: [history]
+    new_terms: [branch]
+    analogy: "A sticky note you can move from one commit to another."
+    plain: "A branch is a small pointer to one commit. Add a commit while you are on the branch and the pointer moves to the new commit."
+    worked_example:
+      body: "Make a branch, commit once, and watch the branch pointer move to the new commit while the other branch stays where it was."
+    figure:
+      need: "a branch label pointing at a commit, then moving after a new commit"
+      supports_claim: "a branch is only a movable pointer, not a copy of the files"
+      source_hint: progit
+    formal: "a branch is a named reference that holds one commit identifier"
+    keep_sentence: "A branch is a movable pointer to a commit."
+    gain: "The reader can now say what a branch is and why making one is cheap."
+    caveats: "The pointer moves only for the branch you are on, so the others stay where they were."

@@ -51,3 +51,8 @@ order, and the prose passes the editor. A slide that fails is re-planned, not sh
 
 Rebuilt from scratch. Pillar 1 is first. The old attempt was removed and lives in git
 history.
+
+
+## Notes
+
+Figures are produced by the pipeline in `tools/`.
